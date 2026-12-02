@@ -1,31 +1,37 @@
 # sparkrun-recipes
 
-Live-validated [sparkrun](https://sparkrun.dev) recipes for running NVFP4-quantized LLMs on an NVIDIA DGX Spark (GB10) cluster.
+[sparkrun](https://sparkrun.dev) v2 recipes for serving NVFP4 (and a few other
+quant) LLMs on a two-node DGX Spark pair. The registry this repo publishes is
+named `spark-forge`.
 
-Every number in this repo was measured on real hardware, not estimated. Each recipe has been launched, served, and load-tested end to end; the `benchmarks/` reports capture exactly how, and the fix history is public — nothing here shipped without a before/after.
+This is a recipe and benchmark registry, not an application. There is nothing
+to build — you consume it through the `sparkrun` CLI.
+
+**[`INDEX.md`](INDEX.md) is the source of truth** for every recipe's status and
+measured numbers. Vocabulary follows [`CONTEXT.md`](CONTEXT.md): *verified*
+means the model **answered a request on this pair**; a lint or dry run never
+qualifies. Not every recipe here is verified, and verified is not the same as
+production-ready.
 
 > [!NOTE]
-> This is a recipe and benchmark registry, not an application. There's nothing to build or install — you consume it through the `sparkrun` CLI.
-
-## Features
-
-- **11 recipes** spanning DiffusionGemma, Gemma-4, Nemotron-3-Omni, Qwen3.6, and Step-3.7-Flash, all NVFP4-quantized for GB10's unified memory (live-validated with speed numbers)
-- **27 additional recipes** from [MiaAI-Lab](https://github.com/MiaAI-Lab) — see [`INDEX.md`](INDEX.md) rows #12–38. All ported to sparkrun v2 YAML format with `command` templates. **Unverified** — please run `--dry-run` and update with your cluster's measured facts.
-- **DFlash speculative decoding** wired correctly (BF16 KV, drafter pre-caching) — the single biggest lever in the fix history, worth up to 2.5× decode speed
-- **Every recipe launched and load-tested live** on a real two-node GB10 cluster, solo and at 8-way concurrency, not estimated from spec sheets
-- **Containers pinned by digest**, not `:latest` — reproducible pulls, no upstream tag drift
-- **Placement guidance per workload**: which recipe for interactive chat, agentic tool use, or fleet/batch throughput
+> 54 YAML files live under [`recipes/<family>/`](recipes). Status is mixed:
+> many former MiaAI-Lab ports have since been verified on this pair; some
+> remain lint-only; some serve but are **unfit**; some have no weights on disk.
+> Two load-bearing caveats: `deepseek-v4-flash-vision-uncensored-tp2` was
+> verified and then **crashed under 200 sustained requests**; Step-3.7 TP=2
+> launched coherent then wedged — **do not put it in a serving rotation**.
 
 ## Cluster
 
 | | |
 |---|---|
-| Cluster name | `default` |
+| Cluster name | **`dgx-pair`** (sparkrun default; `default` and `dgxlab` do not exist) |
+| Also defined | `dgx-pair-ep`, `gb10-solo`, `gx10-solo` |
 | Head | `gb10-spark` — `10.10.20.10` |
 | Worker | `gx10-spark` — `10.10.20.11` |
 | Endpoint | `http://10.10.20.10:8000/v1` |
 
-Both nodes are GB10 with 121 GB unified memory.
+Both nodes are GB10 with about 121 GiB unified memory.
 
 ## Quick start
 
@@ -33,7 +39,7 @@ Both nodes are GB10 with 121 GB unified memory.
 # from a local recipe file
 sparkrun run ./recipes/gemma/diffusiongemma-26b-a4b-nvfp4.yaml --cluster dgx-pair --tp 1 --no-follow
 
-# or, after registering the registry, by name
+# or, after refreshing the registry, by name
 sparkrun registry update spark-forge
 sparkrun run @spark-forge/diffusiongemma-26b-a4b-nvfp4 --cluster dgx-pair --tp 1
 
@@ -42,27 +48,41 @@ sparkrun stop ./recipes/<family>/<file>.yaml --cluster dgx-pair --tp 1
 ```
 
 > [!TIP]
-> Always `--dry-run` a recipe before launching it, and use `--no-follow` for scripted/non-interactive launches.
+> Always `--dry-run` a recipe before launching it, and use `--no-follow` for
+> scripted launches. Check [`MODELS.md`](MODELS.md) first: a correct recipe
+> still fails if its checkpoint is a stub.
 
 ## Recipes
 
-11 recipes live in [`recipes/`](recipes), registered under the `spark-forge` registry. Full details, current placement guidance, and every measured number are kept in [`INDEX.md`](INDEX.md) — the table below is a condensed pointer, not the source of truth.
+54 recipes live in [`recipes/<family>/`](recipes), registered under
+`spark-forge`. Full details, placement guidance, and every measured number are
+in [`INDEX.md`](INDEX.md) — the notes below are a pointer, not the source of
+truth.
 
-### MiaAI-Lab Community Recipes
+- **Headline table** (INDEX rows 1–9, 11): the original AEON / GB10 set with
+  live speed numbers. Row 11 (`gemma4-26b-stock-vllm`) is the no-DFlash
+  fallback; INDEX records its throughput as untested.
+- **MiaAI-Lab ports** (INDEX rows 16–38, gaps are retired numbers): auto-ported
+  from [MiaAI-Lab](https://github.com/MiaAI-Lab) `start.sh` scripts. **Unverified
+  by default — check the row.** Several now carry a dated `VERIFIED` /
+  `MEASURED` note (Laguna, Inkling, Nemotron-3.5 Lightning, Qwen3.6-35B NVIDIA,
+  Qwen3.8-27B). Rows without that note have not answered a request here.
+- **Third-party / later recipes** (INDEX rows 39+): uncensored routes, pooling
+  runners, Flash-Next solos, Bolt-74B, GLM-5.3, DeepSeek, MiniMax. Status
+  ranges from verified and benchmarked through unfit (garbage output or a
+  kernel that will not load) to unbenchmarked because the weights are a
+  metadata stub.
 
-27 recipes ported from [github.com/MiaAI-Lab](https://github.com/MiaAI-Lab) DGX Spark inference kits. **All are unverified** — see [`INDEX.md`](INDEX.md) rows #12–38 for the full table with model, runtime, and notes. Run `--dry-run` before launching.
+Quick launch examples:
 
-Quick launch example:
 ```bash
 # Single-node (TP=1)
 sparkrun run ./recipes/qwen/qwen3.8-27b-nvfp4-tp1.yaml --cluster dgx-pair --tp 1 --dry-run
-# Multi-node (TP=2)
+# Multi-node (TP=2) — needs the pair, and weights on both nodes
 sparkrun run ./recipes/deepseek/deepseek-v4-flash-0731-tp2.yaml --cluster dgx-pair --tp 2 --dry-run
 # SGLang
 sparkrun run ./recipes/qwen/qwen3.8-27b-nvfp4-tp1-sglang.yaml --cluster dgx-pair --tp 1 --dry-run
 ```
-
-Full details for all 48 recipes are in [`INDEX.md`](INDEX.md).
 
 ### Two-node layout
 
@@ -72,35 +92,38 @@ Independent replicas beat TP=2 on GB10 for anything that fits on one node:
 - **Spark B (worker):** `nemotron3-omni` or `qwen36-35b-…-batch` (fleet lane) — `--hosts 10.10.20.11`
 - **Or**, for a model too large for a single node: both nodes → `minimax-m2.7-nvfp4-vllm-tp2` TP=2 (verified 2026-09-29 at full 196k context)
 
-#### MiaAI-Lab multi-node recipes
-
-MiaAI-Lab provides several multi-node recipes (see [`INDEX.md`](INDEX.md) rows #12–38 for full details):
-
-| Recipe | Model | Nodes | Notes |
-|---|---|---|---|
-| `deepseek-v4-flash-0731-tp2.yaml` | DeepSeek-V4-Flash 0731 (stock) | 2 | 262k context, FP8 KV; unverified |
-| `deepseek-v4-flash-0731-refusal-dial-tp2.yaml` | DeepSeek-V4-Flash 0731 + runtime refusal dial | 2 | 393k context; uncensoring switchable over HTTP |
-| `glm-5.3-flash-abliterated-nvfp4-tp2.yaml` | GLM-5.3 Flash NVFP4, abliterated | 2 | 262k context, DFlash2; verified 2026-10-13 |
-| `qwen3.8-flash-next-abliterated-nvfp4-tp2.yaml` | Qwen3.8 Flash-Next NVFP4, abliterated | 2 | 262k context; verified 2026-10-13 |
-| `leanstral-1.5-119b-a6b-tp2.yaml` | Leanstral 1.5 119B | 2 | MoE |
-| `hy3-295b-nvfp4-tp2.yaml` | Hy3 295B | 2 | Tool calling; Ray TP=2 |
-| `inkling-small-nvfp4-tp2-sglang.yaml` | Inkling-Small NVFP4 | 2 | DSpark; SGLang |
+INDEX lists the current two-node recipes (DeepSeek, GLM-5.3, Flash-Next,
+Inkling, Step-3.7, Hy3, Leanstral, MiniMax, Nemotron Super). Read the row
+before launching: several need `--cluster dgx-pair-ep`, several have no worker
+copy of the weights, and Step-3.7 TP=2 is documented as **do not put this in a
+serving rotation**.
 
 ## Conventions
 
 > [!WARNING]
-> `gpu_memory_utilization` above ~0.82 NVRM-OOMs at boot on GB10's unified memory — stay in the 0.70–0.82 range.
+> `gpu_memory_utilization` above ~0.82 NVRM-OOMs at boot on GB10's unified
+> memory — stay in the 0.70–0.82 range.
 
-- Containers are **pinned by digest**, not `:latest` — avoids sparkrun's re-pull hang and upstream tag drift.
-- `executor_config: {entrypoint: ""}` is set everywhere to work around an AEON/vllm-openai `ENTRYPOINT` collision.
-- `VLLM_CACHE_ROOT=/cache/huggingface/.vllm_cache` persists the FlashInfer autotune cache across runs.
-- DFlash recipes need **BF16 KV** (never pair `--kv-cache-dtype` with a drafter) and the drafter model **pre-cached** in the head node's Hugging Face cache — serve containers run `HF_HUB_OFFLINE=1`.
-- Qwen recipes use `--reasoning-parser qwen3 --tool-call-parser qwen3_coder` (verified live; `qwen3_xml` also works, `hermes` does not).
+- Containers use **immutable tags** (dated or digest), not `:latest`. Digest
+  pins failed to ship to the worker on sparkrun 0.3.10; a dated tag is usually
+  the right form. See [`IMAGE-POLICY.md`](IMAGE-POLICY.md).
+- `executor_config: {entrypoint: ""}` is required when the image bakes
+  `ENTRYPOINT ["vllm","serve"]`.
+- `VLLM_CACHE_ROOT=/cache/huggingface/.vllm_cache` persists the FlashInfer
+  autotune cache across runs.
+- DFlash recipes need **BF16 KV** (never pair `--kv-cache-dtype` with a
+  drafter) and the drafter **pre-cached** in the head node's Hugging Face cache
+  — serve containers run `HF_HUB_OFFLINE=1`.
+- Qwen recipes use `--reasoning-parser qwen3 --tool-call-parser qwen3_coder`
+  (verified live; `qwen3_xml` also works, `hermes` does not).
 - Never enable NCCL symmetric memory on SM121.
+- Two-node comm pins live in the `dgx-pair` cluster definition, not in recipes.
 
 ## Benchmarks
 
-All measurements were taken live on this cluster. [`benchmarks/README.md`](benchmarks/README.md) indexes every report plus the raw per-recipe `results_*.json` and `mem_*.txt` data:
+Measurements in this repo were taken live on this pair.
+[`benchmarks/README.md`](benchmarks/README.md) indexes every report plus the
+raw per-recipe `results_*.json` and `mem_*.txt` data:
 
 | Date | Report | Contents |
 |---|---|---|
@@ -120,9 +143,33 @@ items are in [`HISTORY.md`](HISTORY.md).
 
 ## Open items
 
-- Step-3.7 TP=2 first boot is still unvalidated (worker was occupied by a long-running job).
-- DiffusionGemma's thinking toggle and `canvas_length` config, adopted from eugr, need more experimentation.
-- Qwen-35B DFlash draft count sweep (n=11 → 15); Qwen-27B MTP-XS body A/B.
-- Nemotron tool/reasoning parser names are still unverified.
+Current operator list (also in [`INDEX.md`](INDEX.md); do not treat a verified
+header as production-ready):
 
-See [`benchmarks/gemma4-26b-usage-note.md`](benchmarks/gemma4-26b-usage-note.md) for a worked example of taking a recipe from zero to a served endpoint.
+- **Step-3.7 TP=2 (INDEX row 38) launched 2026-10-01, then wedged.** Coherent
+  output for two requests, then `sample_tokens` RPC timeout / `EngineDeadError`.
+  **Do not put this in a serving rotation.** Only untried lever is a newer vLLM
+  than the 2026-05-28 `stepfun37` image. It also needs `--reasoning-parser`
+  before any client exposure (chain-of-thought leaks into `content`).
+- **`deepseek-v4-flash-vision-uncensored-tp2` is verified, not production-ready.**
+  It crashed under 200 sustained JailbreakBench requests with the pair to
+  itself. The 0731 refusal-dial recipe survived the same soak.
+- **Two recipes have no weights** (metadata stubs): North-Mini-Code (row 57)
+  and Atlas DeepSeek-V4-Flash-NVFP4 (row 58). They cannot launch until the
+  checkpoints are downloaded.
+- **Two recipes are UNFIT:** Nex-N2.5-mini (garbage completions on stock
+  vLLM / SM121) and DeepSeek vision EP2 (b12x MoE kernel rejects EP).
+- Remaining MiaAI-Lab ports without a dated `VERIFIED` note in INDEX still
+  need a launch window. Check the row; several (Laguna, Inkling, Lightning,
+  Qwen3.6-35B NVIDIA, Qwen3.8-27B) are already past that bar.
+- DiffusionGemma thinking toggle (`--default-chat-template-kwargs`) and
+  `--diffusion-config canvas_length` experiments.
+- Qwen-35B DFlash n=11 → 15 sweep; Qwen-27B MTP-XS body A/B.
+- Nemotron tool/reasoning parser names still unverified on the original AEON
+  recipe.
+
+Retired-row records (not reused), the 2026-10-13 source-gone removals, and
+older cache-stub notes live under INDEX.md *Open items*.
+
+See [`benchmarks/gemma4-26b-usage-note.md`](benchmarks/gemma4-26b-usage-note.md)
+for a worked example of taking a recipe from zero to a served endpoint.

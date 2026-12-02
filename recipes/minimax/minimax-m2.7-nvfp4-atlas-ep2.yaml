@@ -1,3 +1,5 @@
+# >>> VERIFIED 2026-09-27 on dgx-pair-ep (INDEX.md row 49): 27.7 tok/s c=1 (18.6 at 8k depth, TTFT 13 s),
+# >>>   no batching win (`max_batch_size 1`). Needs the Aug-27 Atlas image and three memory knobs.
 # >>> LOCAL FORK of @atlas/minimax-m2.7-nvfp4-ep2 (Atlas-Inf/sparkrun-recipes, fetched 2026-09-27).
 # >>> Why a fork (all measured live on dgx-pair, sparkrun 0.3.10, azeezish/atlas-gb10:latest 2026-09-23):
 # >>>   1. The registry recipe was validated on the May image ("3.0.0": 13,120 KV tokens left at 0.90).

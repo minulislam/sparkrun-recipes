@@ -1,3 +1,6 @@
+# >>> VERIFIED 2026-09-29 on dgx-pair at full 196,608 context (INDEX.md row 50): prefill 13,565 tok/s
+# >>>   @ 64k depth (TTFT 4.8s), decode ~250 tok/s, needle-recall correct at 64 & 64k. Needs autotune
+# >>>   disabled and mbt 2048; see INDEX for the comm-stack caveat from the pass-8 false zero.
 # >>> COPY of @official/minimax-m2.7-nvfp4-vllm (fetched 2026-09-27, per user request: include registry recipes for
 # >>> models whose weights are on dgx-pair). Source content unchanged except where noted.
 recipe_version: "2"

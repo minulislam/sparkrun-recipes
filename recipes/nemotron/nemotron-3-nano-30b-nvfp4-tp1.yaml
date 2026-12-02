@@ -1,3 +1,5 @@
+# >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 54): 58.4 tok/s c=1 / 154.6 aggregate 8-way,
+# >>>   flat to 32k, 18.9M-token mamba KV. Single-node only.
 # >>> COPY of @experimental/nemotron-3-nano-nvfp4-vllm (eugr conversion) (fetched 2026-09-27, per user request: include registry recipes for
 # >>> models whose weights are on dgx-pair). Source content unchanged except where noted.
 recipe_version: "2"

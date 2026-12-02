@@ -1,3 +1,4 @@
+# >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 53): 42.2 tok/s c=1, 110 aggregate 8-way, 17.7 GiB load.
 # >>> COPY of @experimental/glm-4.7-flash-awq-vllm (eugr conversion) (fetched 2026-09-27, per user request: include registry recipes for
 # >>> models whose weights are on dgx-pair). Source content unchanged except where noted.
 recipe_version: "2"

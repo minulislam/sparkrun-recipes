@@ -32,6 +32,7 @@ means the model answered a request on this pair).
 | 4 | 09-25 to 09-29 | DeepSeek at 1M context, fleet benchmark, image pinning, RoCE root cause fixed, NAS backup |
 | 5 | 09-30 to 10-07 | Dead recipes purged, uncensored models measured and ranked, image policy, `MODELS.md`, `CONTEXT.md` |
 | 6 | 10-07 to 10-13 | Pre-push gate designed (not built), live inventory recheck, five more recipes removed |
+| 7 | 10-13 to 11-27 | Uncensored Flash-class replacements, family reorg, embedding/reranker, 1M-context verification, Bolt-74B |
 
 ## Recipe count over time
 
@@ -50,9 +51,20 @@ means the model answered a request on this pair).
 | 2026-10-02 | 54 | `glm-5.3-flash-exl3-1x-spark` recorded |
 | 2026-10-06 | 53 | `glm-5.2-nvfp4-aqlm-tp3` deleted (needs three nodes) |
 | 2026-10-13 | 48 | Five recipes with vanished model sources removed |
+| 2026-10-13 | 46 | Second pass: six unrunnable/superseded recipes removed and four uncensored replacements added |
+| 2026-10-14 | 47 | GLM long-context nvfp4kv profile added |
+| 2026-10-29 | 48 | GLM-5.3-Flash EXL3 abliterated (row 64) |
+| 2026-11-10 | 50 | Qwen3 embedding + reranker 4B |
+| 2026-11-10 | 51 | Inkling refusal dial added |
+| 2026-11-17 | 50 | Inkling refusal dial dropped |
+| 2026-11-17 | 51 | Nemotron-3.5 Bolt-74B |
+| 2026-11-17 | 52 | Flash-Next FP4-Local b12x TP1 |
+| 2026-11-17 | 53 | Flash-Next NVFP4 lil TP1 |
+| 2026-11-18 | 54 | Flash-Next FP4-Local abliterated TP1 |
 
 Counts for 09-27 and 09-28 are derived from the commits, not quoted from a
-session.
+session. Counts from 2026-10-13 onward are `git ls-tree` of `recipes/**/*.yaml`
+excluding `recipes/mods/`.
 
 ## Timeline
 
@@ -1125,3 +1137,31 @@ Not attempted, and why:
 - `deepseek-v4-flash-vision-uncensored-tp2` was already verified at 1M; its `-coder` profile is
   262k by design; Atlas EP2 not tried. Qwen/Gemma/others are 262k or less natively.
 - `leanstral-1.5-119b-a6b-tp2`: weights are on neither node nor the NAS.
+
+## 2026-12-02: Public docs, status claims, and cheap CI
+
+Docs-only plus an in-repo validator/CI pass against `main` at `d786166`. No GPU
+or cluster work.
+
+- README.md rewritten: 54 recipes under `recipes/<family>/`, cluster `dgx-pair`
+  (`default` / `dgxlab` do not exist), verification claims match INDEX.md, open
+  items current as of November. Does not claim every recipe is verified or
+  production-ready (DeepSeek vision crashed under 200 sustained requests;
+  Step-3.7 TP=2 is "do not put this in a serving rotation").
+- `benchmarks/README.md`: cluster name `default` → `dgx-pair`.
+- CONTEXT.md: checkpoints may load from a local `model_path:` (GLM nvfp4kv-long);
+  `default` is not a live cluster name.
+- IMAGE-POLICY.md finding 1: `glm-5.3-flash-nvfp4-tp2.yaml` was removed
+  2026-10-13; the live-finding wording is historical.
+- HISTORY.md count table brought current (ends at 54 on 2026-11-18).
+- Recipe headers reconciled with INDEX where the evidence was dated (reranker
+  4B VERIFIED 2026-11-08; five COPY recipes that INDEX already marked verified;
+  Flash-Next TP2 and MiniMax Atlas VERIFIED lines; North-Mini and Atlas DeepSeek
+  weight-stub corrections). INDEX row 17/36 model ids unsloth → nvidia.
+- `.claude/workflows/validate-sparkrun-recipes.js` Discover step now recurses
+  into family subdirectories from the repo root (old `/home/devops/workspace/code`
+  default still accepted). `scripts/validate-recipes.mjs` is the Node-runnable
+  counterpart — the Claude workflow uses `agent()`/`phase()`/top-level `return`
+  and is not a Node program. GitHub Actions `.github/workflows/validate.yml`
+  checks YAML syntax, runs that JS script, `python -m compileall`, `bash -n`,
+  and `sparkrun recipe validate` (0.4.2; works without a cluster).

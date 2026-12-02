@@ -1,12 +1,14 @@
 # >>> LOCAL COPY of @community/north-mini-code-1.0-nvfp4-vllm-XanuNetworks
 # >>> (spark-arena/community-recipes, fetched 2026-10-01). Submitted upstream by @XanuNetworks.
-# >>> Closes a long-standing gap: XanuNetworks/North-Mini-Code-1.0-NVFP4 has had weights on the
-# >>> head since before 2026-09-27 but no recipe existed in any of the 8 registries at that time
-# >>> (see commit 379aa6f). The community registry published one since; this is that recipe with
-# >>> one local change only.
+# >>> Closes a long-standing gap: as of 2026-09-27 no recipe existed in any of the 8 registries
+# >>> for XanuNetworks/North-Mini-Code-1.0-NVFP4 (see commit 379aa6f). The community registry
+# >>> published one since; this is that recipe with one local change only. The cache entry was
+# >>> later found to be a metadata stub (INDEX row 57, 2026-10-01).
 # >>> LOCAL CHANGE: container pinned from :latest to :20260927 — the same immutable tag the rest of
 # >>> this repo uses (commit 476f388), already on disk on BOTH nodes, so no re-pull and no tag drift.
-# >>> UNBENCHMARKED here. Weights are on the head only; this is a single-node recipe so that is fine.
+# >>> UNBENCHMARKED here. CORRECTION 2026-10-01 (INDEX.md row 57): NO WEIGHTS — the HF cache entry is
+# >>> a 0.5 MB metadata-only stub on the head and absent on the worker. Needs a full download before
+# >>> it can run. The earlier "weights on head only" note was wrong.
 # >>> NOTE: pre_exec pip-installs cohere_melody inside the container, so the launch needs egress.
 # >>> `sparkrun recipe validate` raises an inline-script suggestion for it. Retained deliberately:
 # >>> a local `mods/` dir is not resolvable from this repo (see row 54), and keeping upstream's
