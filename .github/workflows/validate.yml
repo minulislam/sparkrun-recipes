@@ -1,0 +1,83 @@
+name: Validate recipes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: YAML syntax (every recipe)
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import pathlib
+          import sys
+          import yaml
+
+          root = pathlib.Path("recipes")
+          files = sorted(
+              p
+              for p in root.rglob("*.yaml")
+              if "mods" not in p.parts
+          )
+          if not files:
+              sys.exit("no recipe YAML files found under recipes/")
+          failed = 0
+          for path in files:
+              try:
+                  with path.open(encoding="utf-8") as handle:
+                      yaml.safe_load(handle)
+              except Exception as exc:
+                  print(f"FAIL {path}: {exc}")
+                  failed += 1
+          print(f"parsed {len(files)} recipe YAML files")
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: JS recipe discovery validator
+        run: node scripts/validate-recipes.mjs
+
+      - name: Python syntax
+        run: python3 -m compileall -q -x '/(\.git|openwiki)/' .
+
+      - name: Shell syntax
+        run: |
+          set -euo pipefail
+          mapfile -t scripts < <(find . -name '*.sh' -not -path './.git/*' | sort)
+          if [ "${#scripts[@]}" -eq 0 ]; then
+            echo "no shell scripts found"
+            exit 0
+          fi
+          for s in "${scripts[@]}"; do
+            bash -n "$s"
+            echo "ok $s"
+          done
+
+      - name: sparkrun recipe validate
+        run: |
+          python3 -m pip install --quiet 'sparkrun==0.4.2'
+          set -euo pipefail
+          mapfile -t recipes < <(find recipes -name '*.yaml' -not -path 'recipes/mods/*' | sort)
+          fail=0
+          for f in "${recipes[@]}"; do
+            if ! python3 -m sparkrun recipe validate "$f"; then
+              echo "FAIL $f"
+              fail=1
+            fi
+          done
+          exit "$fail"
