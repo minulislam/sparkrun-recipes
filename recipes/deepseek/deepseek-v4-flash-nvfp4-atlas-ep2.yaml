@@ -7,8 +7,10 @@
 # >>>      the same immutable Atlas tag row 49 uses, present on BOTH nodes (commit 476f388 rule).
 # >>>   2. expert_parallel: 2 added. sparkrun's fit planner derives ranks from tensor_parallel and
 # >>>      expert_parallel, NOT from Atlas's ep_size; without it the recipe plans as ONE ~153 GB rank
-# >>>      and fails the GB10 cap. Same fix as row 49. Run it on the dgx-pair-ep cluster:
-# >>>        sparkrun run ./recipes/deepseek-v4-flash-nvfp4-atlas-ep2.yaml --cluster dgx-pair-ep
+# >>>      and fails the GB10 cap. Same fix as row 49. sparkrun 0.4.2 still divides weights by tp
+# >>>      only (130.5 GB per rank), so `metadata.model_vram: 77` (2026-12-04, ~153 GB / 2, NOT
+# >>>      measured here) sets the per-rank weight estimate; 77.1 GB per rank places on `dgx-pair`:
+# >>>        sparkrun run ./recipes/deepseek/deepseek-v4-flash-nvfp4-atlas-ep2.yaml --cluster dgx-pair
 # >>>      Do NOT pass --tp 2: DeepSeek-V4 is MQA (num_key_value_heads=1), so TP>1 is impossible.
 # >>>
 # >>> NOT YET RUNNABLE ON THIS PAIR. CORRECTION 2026-10-01 (INDEX.md row 58): NO WEIGHTS ANYWHERE —
@@ -41,6 +43,7 @@ metadata:
   category: agent
   model_params: 280B
   model_dtype: nvfp4
+  model_vram: 77   # GB per rank at EP=2 (~153 GB / 2, unmeasured); sparkrun 0.4.2 does not divide weights by expert_parallel
   quantization: nvfp4
   kv_dtype: fp8
 

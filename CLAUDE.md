@@ -51,14 +51,18 @@ section on each node (copy it to the worker first).
   `~/.cache/sparkrun/registries/spark-forge`. The working tree is often on
   `develop`, so a commit there is invisible to sparkrun until it reaches `main`.
   Check `git branch --show-current` before committing.
-- **Registry → gateway.** `spark-loader` (`~/workspace/llm/serving/spark-loader`,
-  user unit `spark-loader.service`) listens on `0.0.0.0:4000`. Its catalog
-  `~/.config/spark-loader/catalog.yaml` names `@spark-forge/<name>` recipes; a
-  request for a catalog model that isn't running loads it through the sparkrun
-  daemon, else falls back to `default` (largest running chat model). It forwards
-  to LiteLLM (`sparkrun-proxy.service`, `127.0.0.1:4001`), whose model list
-  comes from sparkrun discovery. `proxy.yaml` keeps only aliases and proxy
-  settings; SparkRoute and its bindings were removed 2026-11-17.
+- **Registry → gateway.** Since 2026-11-29 the gateway is SparkRoute (plugin
+  `sparkroute` 0.3.4, gateway binary 0.0.7 under
+  `~/.cache/sparkrun/gateways/sparkroute/`) on `0.0.0.0:4000`, set by
+  `proxy.gateway: sparkroute` in `~/.config/sparkrun/proxy.yaml`. Its
+  `gateways.sparkroute.bindings` name `@spark-forge/<name>` recipes with
+  `cluster_candidates` and `cold_start: wait`, so a request for a bound model
+  that isn't running cold-starts it. Running models come from discovery
+  (`auto_discover: true`); `auto`/`default` aliases are kept current by the
+  `sparkrun-auto-alias.timer` user unit. `sparkrun proxy unload <recipe>`
+  deletes that recipe's binding; stop a model with `sparkrun stop` instead.
+  `spark-loader` and the LiteLLM `sparkrun-proxy.service` on `:4001` are no
+  longer running; the loader's unit file remains, disabled.
 - **Recipe → weights.** `model:` names the HF repo. `model_revision:` alone does
   not reach vLLM; the `command:` must also pass `--revision {model_revision}`.
   A recipe that loads a local directory sets `model_path:` instead, using the
@@ -90,6 +94,11 @@ section on each node (copy it to the worker first).
   (dry run first). Repo blobs are hardlinks or symlinks into a shared store at
   `~/.cache/huggingface/hub/blobs/<2-char>/<sha256>`, so `hf cache rm` frees
   nothing until the unreferenced store files go too.
+- **Recipe revisions carry sparkrun retention pins** (`sparkrun model-cache
+  pin`, set 2026-11-27 and 2026-12-02 for every `model_revision` plus the
+  Inkling and GLM draft models), so `sparkrun model-cache prune` skips them.
+  Pin a new recipe's revision when you add it. `sparkrun model-cache delete`
+  ignores pins; always run it with `--dry-run` first.
 - **A TP2/EP2 recipe needs its weights on both nodes.** `MODELS.md` lists which
   ones have them; as of 2026-11-10 most two-node checkpoints are head-only.
 - **Layout:** `recipes/<family>/<recipe-name>.yaml` (deepseek, gemma, glm,
@@ -108,8 +117,15 @@ section on each node (copy it to the worker first).
 
 ## Cluster facts that bite
 
-- Clusters: `dgx-pair` (default), `dgx-pair-ep` (EP-only recipes), `gb10-solo`,
-  `gx10-solo`. There is no cluster named `default`.
+- Clusters: `dgx-pair` (default), `gb10-solo`, `gx10-solo`. There is no
+  cluster named `default`. `dgx-pair-ep` (scheduler fit cap 0.95 for the Atlas
+  EP2 recipes) was deleted 2026-12-02; its config is saved in
+  `~/.config/sparkrun/clusters-removed/`. sparkrun 0.4.2 divides weights by
+  tensor parallelism only, never by `expert_parallel`, so an EP2 recipe is
+  estimated at full weights per rank and refused under the GB10 0.90 fit cap.
+  The two Atlas EP2 recipes set `metadata.model_vram` (GB per rank: 66 MiniMax,
+  measured; 77 DeepSeek NVFP4, half the checkpoint) so they place on
+  `dgx-pair`. It changes placement only, not what the engine allocates.
 - Two-node comm pins live in `~/.config/sparkrun/clusters/dgx-pair.yaml` under
   `env:`. They are load-bearing; do not move them into recipes.
 - The duplicate IPv4 on the f0 and f1 port of each ConnectX-7 NIC is
@@ -129,12 +145,16 @@ section on each node (copy it to the worker first).
 - Seen on sparkrun 0.3.10 (not re-checked on 0.4.2): self-rsync deletes
   symlinked HF blobs (hardlink first), digest-pinned images fail on the worker
   (use tags), `--no-rm` does not keep crashed containers.
-- `sparkrun proxy start`/`alias add` can fail with `ResourceBusy` while the
-  proxy runs under `sparkrun-proxy.service`. Edit `proxy.yaml`, then
-  `sparkrun proxy sync`, or restart the unit
-  (`sudo -n systemctl restart sparkrun-proxy.service` is allowed without a password).
-- No passwordless sudo on either node, apart from start/stop/restart of
-  `sparkrun-proxy.service` on the head. Hand other root steps to the user.
+- Change the gateway by editing `~/.config/sparkrun/proxy.yaml`, then
+  `sparkrun proxy sync`. `ResourceBusy` from any sparkrun command means another
+  operation holds a reservation in `~/.config/sparkrun/operations.sqlite3`;
+  it is usually brief, so retry.
+- GPU launches fail with `failed to fulfil mount request ... no such file`
+  when a driver update leaves the CDI spec stale (seen 2026-12-02 on the head:
+  `libnvidia-egl-wayland.so.1.1.23` listed, `.1.1.24` on disk). Fix with
+  `sudo nvidia-ctk cdi generate` for both `/etc/cdi/nvidia.yaml` and
+  `/var/run/cdi/nvidia.yaml`.
+- No passwordless sudo on either node. Hand root steps to the user.
 
 <!-- handoff:learnings:begin -->
 ## Session Learnings (auto-updated by handoff)
@@ -142,7 +162,7 @@ section on each node (copy it to the worker first).
 ### Implicit Rules
 - spark-forge registry clones LOCAL main (file://); after committing on develop, fast-forward local main (never push main) then sparkrun registry update spark-forge
 - Worker gx10-spark: mgmt 10.10.20.11 works again (ssh OK 2026-11-17) but has been flaky; CX7 data 10.99.10.11 for rsync
-- Gateway: spark-loader on 0.0.0.0:4000 (on-demand load, default = largest running chat model, 30 min idle stop) in front of LiteLLM on 127.0.0.1:4001; SparkRoute removed 2026-11-17. Repo ~/workspace/llm/serving/spark-loader
+- Gateway: SparkRoute on 0.0.0.0:4000 since 2026-11-29 (bindings in ~/.config/sparkrun/proxy.yaml, cold_start wait); spark-loader and LiteLLM :4001 stopped
 - Embedder :8000 + reranker :8001 run OUTSIDE sparkrun (docker compose `spark-pinned` on gb10) because sparkrun 0.4.2 reserves a whole GPU per workload
 - gh active account minulislam (rehanpatwary also logged in)
 - sparkrun venv python: ~/.local/share/uv/tools/sparkrun/bin/python (import sparkrun internals)

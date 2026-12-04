@@ -51,7 +51,7 @@ digraph recipe_flow {
 ```
 
 - Importing or merging recipes from external directories (`~/workspace/miaai-runner`, `~/.config/sparkrun/recipes/miaai-lab`, upstream registries) into `~/workspace/sparkrun-recipes`
-- Preparing, repairing, or verifying any `tp1`, `tp2`, or `ep2` recipe on `dgx-pair`, `dgx-pair-ep`, `gb10-solo`, or `gx10-solo`
+- Preparing, repairing, or verifying any `tp1`, `tp2`, or `ep2` recipe on `dgx-pair`, `gb10-solo`, or `gx10-solo`
 - Auditing whether a Hugging Face checkpoint in `~/.cache/huggingface/hub` is launchable across `gb10-spark` and `gx10-spark`
 
 ## Quick Reference

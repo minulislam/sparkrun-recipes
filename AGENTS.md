@@ -6,7 +6,7 @@
 ### Implicit Rules
 - spark-forge registry clones LOCAL main (file://); after committing on develop, fast-forward local main (never push main) then sparkrun registry update spark-forge
 - Worker gx10-spark: mgmt 10.10.20.11 works again (ssh OK 2026-11-17) but has been flaky; CX7 data 10.99.10.11 for rsync
-- Gateway: spark-loader on 0.0.0.0:4000 (on-demand load, default = largest running chat model, 30 min idle stop) in front of LiteLLM on 127.0.0.1:4001; SparkRoute removed 2026-11-17. Repo ~/workspace/llm/serving/spark-loader
+- Gateway: SparkRoute on 0.0.0.0:4000 since 2026-11-29 (bindings in ~/.config/sparkrun/proxy.yaml, cold_start wait); spark-loader and LiteLLM :4001 stopped
 - Embedder :8000 + reranker :8001 run OUTSIDE sparkrun (docker compose `spark-pinned` on gb10) because sparkrun 0.4.2 reserves a whole GPU per workload
 - gh active account minulislam (rehanpatwary also logged in)
 - sparkrun venv python: ~/.local/share/uv/tools/sparkrun/bin/python (import sparkrun internals)
