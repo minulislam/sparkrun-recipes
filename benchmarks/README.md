@@ -1,9 +1,10 @@
 # spark-forge benchmark & validation documents
 
-All measurements taken live on the `default` cluster (head gb10-spark
-10.10.20.10, worker gx10-spark 10.10.20.11 — both GB10, 121 GB unified memory)
-with the stdlib harness described in each report. Reports are ordered; each
-later one corrects or extends the earlier ones.
+All measurements taken live on the `dgx-pair` cluster (head gb10-spark
+10.10.20.10, worker gx10-spark 10.10.20.11 — both GB10, 121 GB unified memory;
+`default` and `dgxlab` do not exist) with the stdlib harness described in each
+report. Reports are ordered; each later one corrects or extends the earlier
+ones.
 
 | Date | Document | What it is |
 |---|---|---|

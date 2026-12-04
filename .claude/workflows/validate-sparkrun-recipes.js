@@ -10,7 +10,20 @@ export const meta = {
   ],
 }
 
-const DIR = (args && args.dir) || '/home/devops/workspace/code'
+function resolveDir() {
+  try {
+    if (typeof args !== 'undefined' && args && args.dir) return args.dir
+  } catch (_) {
+    /* args is a Claude-workflow global */
+  }
+  if (typeof process !== 'undefined') {
+    if (process.env && process.env.SPARKRUN_RECIPES_DIR) return process.env.SPARKRUN_RECIPES_DIR
+    if (typeof process.cwd === 'function') return process.cwd()
+  }
+  return '/home/devops/workspace/code'
+}
+
+const DIR = resolveDir()
 
 const SAFETY = `
 SAFETY RULES (absolute):
@@ -43,7 +56,7 @@ const HOST_SCHEMA = {
       },
     },
     sshUser: { type: 'string', description: 'global ssh.user from ~/.config/sparkrun/config.yaml, or "unset"' },
-    recipeFiles: { type: 'array', items: { type: 'string' }, description: 'basenames of recipe YAMLs found in the target dir (files containing both a model: and a runtime: key)' },
+    recipeFiles: { type: 'array', items: { type: 'string' }, description: 'paths relative to the target dir of recipe YAMLs (files containing both a model: and a runtime: key). Recurse into family subdirectories; skip mods/. Include files sitting directly in the dir (old flat layout).' },
     hfCacheModels: { type: 'array', items: { type: 'string' }, description: 'model dirs in ~/.cache/huggingface/hub on this host' },
     notes: { type: 'string' },
   },
@@ -58,7 +71,7 @@ Do exactly this:
 2. sparkrun cluster list AND sparkrun cluster default — capture every cluster name, its hosts, and which is default.
 3. grep the global ssh user from ~/.config/sparkrun/config.yaml (ssh: / user: keys).
 4. For each unique cluster host IP: ping -c1 -W2, and if it is not this host, try 'ssh -o BatchMode=yes -o ConnectTimeout=5 <sshUser>@<ip> hostname'. Record which hosts are fully reachable.
-5. List recipe files: for every *.yaml/*.yml directly in ${DIR}, include it in recipeFiles ONLY if the file contains both a top-level 'model:' and a 'runtime:' key (grep is fine). Return basenames.
+5. List recipe files under ${DIR}: if ${DIR}/recipes exists, recurse there (recipes moved to recipes/<family>/ on 2026-11-17) and also include any *.yaml/*.yml sitting directly in ${DIR} (the old flat layout). If ${DIR}/recipes does not exist, recurse ${DIR} itself. Skip anything under a mods/ directory (overlays, not recipes). Include a file in recipeFiles ONLY if it contains both a top-level 'model:' and a 'runtime:' key (grep is fine). Return paths relative to ${DIR}, not basenames.
 6. ls ~/.cache/huggingface/hub/ — return the models--* directory names.
 
 Return ONLY the structured object.`,
@@ -193,7 +206,7 @@ Against host facts: ${JSON.stringify(host)}
 Confirmed issues: ${JSON.stringify(confirmed)}
 
 Check for GAPS, with fresh commands where needed:
-1. ls ${DIR} — any *.yaml/*.yml recipe file (has model: + runtime:) that is missing from the validated list?
+1. Recursively find every recipe *.yaml/*.yml under ${DIR}/recipes if that directory exists (skip mods/), plus any sitting directly in ${DIR}; otherwise recurse ${DIR}. Any recipe file (has model: + runtime:) missing from the validated list?
 2. Any recipe whose report is missing a dimension (no vram check, no container check, no dry-run render)? Reports: ${JSON.stringify(reports.map((r) => ({ recipe: r.recipe, vramFit: r.vramFit, containerStatus: r.containerStatus, dryRunRendered: r.dryRunRendered })))}
 3. Any cluster host in the sparkrun config that was never reachability-tested?
 List every gap found; complete=true only if there are none.`,

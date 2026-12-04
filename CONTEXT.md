@@ -56,8 +56,11 @@ _Avoid_: proof, results
 ### Checkpoints on disk
 
 **Checkpoint**:
-The model weights a recipe serves, named in its `model:` field. No recipe here
-loads from a local path.
+The model weights a recipe serves, named in its `model:` field. Almost every
+recipe loads that Hugging Face repo; the exception is
+`glm-5.3-flash-abliterated-nvfp4kv-long-tp2`, which sets `model_path:` to a
+local snapshot under `/cache/huggingface` (the container view of the host HF
+cache).
 _Avoid_: model (ambiguous between the weights and the thing being served), repo
 
 **Complete**:
@@ -99,4 +102,5 @@ _Avoid_: node, GPU, worker (a rank is a process, a node is a machine)
 The two-node cluster (`dgx-pair`) as a unit. A TP2 or EP2 recipe needs its
 checkpoint complete on **both** nodes; a TP1 recipe on only one, so a
 single-node checkpoint is not automatically a gap.
-_Avoid_: cluster (`default` is also a cluster name), fleet
+_Avoid_: cluster (ambiguous with a sparkrun cluster name; this pair's cluster
+is `dgx-pair`, not `default`), fleet

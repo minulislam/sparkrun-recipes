@@ -1,3 +1,6 @@
+# >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 48): 46–55 tok/s c=1, ~92 at 8-way flat to 32k
+# >>>   depth, 2.5M KV tokens, 51.4 GiB/node, ready in 859 s cold. Safetensors loader (b12x needs
+# >>>   io_uring, blocked by rootless seccomp).
 # >>> LOCAL COPY of @eugr/qwen3.8-flash-next-nvfp4-cluster (2026-09-27), carried here because the registry
 # >>>   recipe cannot be given the two things it needs on this cluster:
 # >>>   1. `--load-format b12x` dies in WorkerProc init — "io_uring bounce initialization failed:
