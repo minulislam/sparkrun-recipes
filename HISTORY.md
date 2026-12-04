@@ -1143,3 +1143,15 @@ Not attempted, and why:
   checked offline; neither recipe was launched on `dgx-pair` after the change.
 - **Docs.** CLAUDE.md/AGENTS.md now describe the SparkRoute gateway on :4000 (since 2026-11-29),
   the pins, and the stale-CDI-spec failure seen on the head 2026-12-02.
+
+## 2026-12-04: Deckard repin, 27B dial relaunch, MiniMax placement check
+
+- `gemma4-31b-deckard-heretic-nvfp4` repinned from `68c69203` (config stub on the head) to
+  `aae52c92` (20 GB, full weights on the head, retention-pinned). Lints only; not launched.
+- `qwen38-27b-nvfp4-refusal-dial` relaunched on gb10-solo after stopping the SparkRoute-started
+  embedder; answered a chat request on :8101 (serves).
+- sparkrun refuses a second workload on an occupied GPU ("exclusive ownership prevents sharing"),
+  so two sparkrun workloads cannot share the head at any `gpu_memory_utilization`.
+- MiniMax EP2 placement without `dgx-pair-ep`, computed with sparkrun's own hardware resolver
+  (both GPUs were busy, so no dry run): usable 108.9 GiB per node on `dgx-pair`; 68.9 GiB per rank
+  with `model_vram` fits, 110.0 without it is refused. Worker copy of the MiniMax weights is gone.

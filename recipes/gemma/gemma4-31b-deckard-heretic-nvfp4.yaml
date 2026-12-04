@@ -41,7 +41,7 @@
 
 recipe_version: "2"
 model: AEON-7/Gemma-4-31B-it-DECKARD-HERETIC-Uncensored-NVFP4
-model_revision: 68c692037af335f9d0e86e12c6867ccbd9353f3c
+model_revision: aae52c92b5491d19cc4208c8ff886905d83bc7e6  # repinned 2026-12-04: full weights on the head (20 GB); upstream main 68c69203 is only a config stub here. Weights identical to b800d266 (README-only diff)
 runtime: vllm
 # Digest = ':latest' as pulled + live-validated 2026-07-25 (31.3 tok/s c=1,
 # 113.8 tok/s 8-way on gb10-spark). NOTE: this container ships vLLM 0.20.1 (not
