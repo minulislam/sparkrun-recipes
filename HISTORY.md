@@ -1195,3 +1195,30 @@ or cluster work.
 - MiniMax EP2 placement without `dgx-pair-ep`, computed with sparkrun's own hardware resolver
   (both GPUs were busy, so no dry run): usable 108.9 GiB per node on `dgx-pair`; 68.9 GiB per rank
   with `model_vram` fits, 110.0 without it is refused. Worker copy of the MiniMax weights is gone.
+
+## 2026-12-04: untracked snapshots adopted, NAS backup re-audited and completed
+
+- **Adoption.** `sparkrun model-cache adopt --all --cluster dgx-pair --pin --apply` took in 57
+  snapshot revisions that sparkrun did not track (51 head, 6 worker), all pinned. Two had no
+  Hugging Face inventory (`cyankiwi/GLM-4.7-Flash-AWQ-4bit` `87c9a07`,
+  `local-inference-lab/GLM-5.3-Flash-NVFP4` `175ae8c`) and were adopted with `--offline`, which
+  checks the cache layout only. Nothing was downloaded, moved or deleted.
+- **Still untracked:** `local/glm53-flash-ablit-topk2044` `local` (185 GB on each node). It was
+  built here, so there is no upstream commit to adopt against; prune never removes untracked
+  snapshots. List untracked snapshots with `sparkrun model-cache list --all` (prune has no `--all`).
+- **Removed** two leftover `.sparkrun-repair-*` directories from the worker's
+  `orcarouter/Qwen3.8-27B-Uncensored-NVFP4` snapshots (lock files and one partial fragment, 16 MB,
+  from an interrupted repair on 11-24). User request.
+- **NAS audit.** Every snapshot file in the HF cache of both nodes was compared, dereferenced, by
+  path and size against `/mnt/nas/ai-models/model-backup/huggingface-hub/`. Before: worker 23 of 23
+  snapshots complete; head 77 of 101, 91.3 GiB missing. The gap was `Qwen/Qwen3-Coder-Next-FP8`
+  `da6e2ed` (74.9 GiB, absent), `Qwen/Qwen3-VL-Reranker-8B` `b212dc8` (16.3 GiB) and 22 snapshots
+  short by 1 to 3 small files.
+- **Sync.** Same method as 11-25 (`rsync -rlt --copy-unsafe-links --chmod=Du+rwx,Fu+rw`, per repo,
+  additive) for the 24 head repos. Re-audit: head 101 of 101 (2,609 GiB), worker 23 of 23
+  (1,471 GiB). Not checksummed. This put 21 config-only stubs back on the NAS, at the user's
+  "copy them all"; the 11-10 and 11-25 passes had kept stubs off it.
+- **Outside the HF cache,** also copied and verified by name and size: Hermes GGUF files from the
+  head's `~/.hermes/models` to `/mnt/nas/ai-models/gguf/hermes-gb10/` (3 files, 16.2 GiB) and the
+  worker's Ollama store to `/mnt/nas/ai-models/ollama/gx10-spark/` (23 files, 262 MB).
+  `Qwen3.8-Flash-Next-UD-IQ4_XS` there is part 1 of 3 only (10.9 MB) and cannot load.
