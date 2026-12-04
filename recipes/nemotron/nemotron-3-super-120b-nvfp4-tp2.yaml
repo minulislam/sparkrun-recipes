@@ -1,3 +1,5 @@
+# >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 56): 24.7 tok/s c=1, 40.6 aggregate 8-way,
+# >>>   16.3M-token KV (62×). Odd c=1 dip to 16.4 at 8k depth (22.6 at 32k).
 # >>> COPY of @experimental/nemotron-3-super-nvfp4-vllm (eugr conversion) (fetched 2026-09-27, per user request: include registry recipes for
 # >>> models whose weights are on dgx-pair). Source content unchanged except where noted.
 recipe_version: "2"

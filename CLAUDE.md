@@ -21,8 +21,8 @@ publishes is named `spark-forge`. The name mismatch is deliberate.
 | `.claude/skills/verify/SKILL.md` | How to launch a recipe and prove it serves |
 
 The live cluster is the source of truth. Docs record what was measured on a
-date; re-check before acting on them. `README.md` is the public face and is
-older than the rest (it still names a cluster `default`, which does not exist).
+date; re-check before acting on them. `README.md` is the public face. The live
+cluster is `dgx-pair`; `default` and `dgxlab` do not exist.
 
 ## Commands
 

@@ -56,6 +56,9 @@ uncommitted local modifications.
    `mia/glm53-flash-spark:mm-ray-v1` is neither on disk nor pullable from any
    registry. Repoint it at `ghcr.io/miaai-lab/glm-5.3-flash-2x-dgx-sparks`, which
    is pullable.
+   **Corrected 2026-12-02:** this recipe was removed on 2026-10-13 (INDEX.md
+   open items; replacements are rows 62–64). Finding 1 is historical — the
+   file is no longer in the registry, so there is nothing to patch.
 2. **`sparkarena/spark-vllm-docker:mxfp4`** holds vLLM 0.1.dev from February —
    eight months of unpatched surface in a 24 GB image.
 3. **The b12x line runs untagged main** (`0.1.dev21510`), so no release baseline
@@ -74,7 +77,7 @@ exception is finding 1.
 
 | # | Finding | Status |
 |---|---|---|
-| 1 | row 13 image dead | **Documented, not patched.** Blocked on two counts, not one: the image was a local-only tag never published, AND `LibertAIDAI/GLM-5.3-Flash-NVFP4` is a 7.8 KB stub with no weights. The pullable MiaAI tags are all EXL3 builds, which serve row 32's quant, not this NVFP4 Ray build, so there is no like-for-like swap. Recipe now carries an UNRUNNABLE banner pointing at row 32. Fixing it properly needs an NVFP4-Ray image from the publisher plus a ~200 GB download. |
+| 1 | row 13 image dead | **Closed 2026-10-13 — recipe removed.** The 2026-10-01 note (*Documented, not patched*) applied to `glm-5.3-flash-nvfp4-tp2.yaml`, which left the registry in the 2026-10-13 second-pass purge. GLM-5.3 on this pair is now rows 62–64 (abliterated NVFP4, nvfp4kv-long, EXL3). |
 | 2 | `sparkarena/spark-vllm-docker:mxfp4` on vLLM 0.1.dev from February | **Done.** Deleted. Unreferenced since the gpt-oss-120b recipe was dropped, and re-pullable from Docker Hub, so reversible. Docker layer sharing meant little disk came back. |
 | 3 | b12x line on untagged main | **Partly done.** `qwen3.8-27b-uncensored-nvfp4-tp1` moved to the non-b12x `:20260927` at vLLM 0.30.1rc1 and is now verified on it. Remaining b12x recipes need per-recipe testing, since some genuinely need the b12x loader. |
 | 4 | floating `:latest` tag | **Done.** `qwen3.6-35b-a3b-nvfp4-unofficial-tp1` now pins `ghcr.io/miaai-lab/mia-vllm-gb10-linear-b12x@sha256:19627342…`. The ghcr tag list confirms upstream publishes only `latest`, so a digest is the only immutable handle. Safe because the recipe is single-node, so sparkrun 0.3.10's digest-ship defect on workers does not apply. |

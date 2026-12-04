@@ -54,7 +54,7 @@ All speed numbers below are **measured on this cluster** (2026-07-18 baseline +
 | # | Recipe file | Model | Runtime | Nodes | Quant | Context | Notes |
 |---|---|---|---|---|---|---|---|
 | 16 | `qwen3.6-27b-nvfp4-tp1.yaml` | nvidia/Qwen3.6-27B-NVFP4 | vLLM | 1 | NVFP4 | 256k | vLLM nightly aarch64; `executor_config.entrypoint: ""` added 2026-09-27 (official images bake ENTRYPOINT) |
-| 17 | `qwen3.6-35b-a3b-nvfp4-tp1.yaml` | unsloth/Qwen3.6-35B-A3B-NVFP4 | vLLM | 1 | NVFP4 | 256k | — |
+| 17 | `qwen3.6-35b-a3b-nvfp4-tp1.yaml` | nvidia/Qwen3.6-35B-A3B-NVFP4 | vLLM | 1 | NVFP4 | 256k | **VERIFIED 2026-11-17 on gx10-solo** after repoint from unsloth (never downloaded here) to the NVIDIA checkpoint on both nodes: ready 337 s, 262,144 ctx, 75.5 tok/s end-to-end on a 512-token stream. No benchmark ladder. |
 | 18 | `qwen3.8-27b-nvfp4-tp1.yaml` | unsloth/Qwen3.8-27B-NVFP4 | vLLM | 1 | NVFP4 | 256k | **MEASURED 2026-09-27**: 11.2 tok/s c=1, 56.7 at 8-way (32.6 at 32k depth), 1.21M KV tokens, loads in 128 s; needs `executor_config.entrypoint: ""` (image bakes ENTRYPOINT) |
 | 19 | `gemma-4-31b-it-nvfp4-tp1.yaml` | nvidia/Gemma-4-31B-IT-NVFP4 | vLLM | 1 | NVFP4 | — | MTP; tool calling; thinking; `executor_config.entrypoint: ""` added 2026-09-27 |
 | 20 | `gemma-4-26b-a4b-nvfp4-tp1.yaml` | nvidia/Gemma-4-26B-A4B-NVFP4 | vLLM | 1 | NVFP4 | — | Concurrency testing; `executor_config.entrypoint: ""` added 2026-09-27 |
@@ -67,7 +67,7 @@ All speed numbers below are **measured on this cluster** (2026-07-18 baseline +
 | 30 | `inkling-small-nvfp4-tp2-sglang.yaml` | thinkingmachines/Inkling-Small-NVFP4 | SGLang | 2 | NVFP4 | **1M** | **VERIFIED 2026-09-27** on the MiaAI-Lab champion image (`ghcr.io/drowzeys/inkling-sglang-gb10:kvquant`) + DSpark draft: 32.3 tok/s c=1, 66.9 at 8-way, coherence OK, ready in 385 s; 83.6 GB/rank; only ~4 GB host headroom at mem-fraction 0.85. **2026-11-25**: as shipped the KV pool is 750,845 tokens, so prompts stop at 750,839 (passkey PASS at 750,531; 912k → HTTP 400). Full 1M needs `-o gpu_memory_utilization=0.87 -o 'cuda_graph_bs=1 2 4 8' -o max_num_seqs=8` (pool 1.18M): passkey PASS at 1,018,515 tokens in 3970 s, head low-water 3 GiB (0.5 GiB above earlyoom) |
 | 34 | `qwen3.8-27b-nvfp4-tp1-sglang.yaml` | RadixArk/Qwen3.8-27B-NVFP4 | SGLang | 1 | NVFP4 | 256k | DFlash; 8 concurrent |
 | 35 | `nemotron-3.5-lightning-30b-a3b-nvfp4-tp1-sglang.yaml` | nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 | SGLang | 1 | NVFP4 | **1M** | **VERIFIED 2026-11-25** on gb10-solo at 1,048,576: passkey PASS at 1,022,658 prompt tokens (840 s), fp8 KV pool 11.56M tokens at mem-fraction 0.82, ready in 390 s, head MemAvailable 16-17 GiB. Recipe fixed: entrypoint blanked, mem-fraction templated (was 0.88), `--context-length` now passed. Drafter not wired in |
-| 36 | `qwen3.6-35b-a3b-nvfp4-unofficial-tp1.yaml` | unsloth/Qwen3.6-35B-A3B-NVFP4 | vLLM | 1 | NVFP4 | 256k | b12x linear attention recipe |
+| 36 | `qwen3.6-35b-a3b-nvfp4-unofficial-tp1.yaml` | nvidia/Qwen3.6-35B-A3B-NVFP4 | vLLM | 1 | NVFP4 | 256k | b12x linear attention recipe. 2026-11-17: repointed from unsloth (never downloaded) to the NVIDIA checkpoint. **UNVERIFIED** — the b12x image is on neither node, so this stays lint-only (HISTORY 2026-11-17). |
 | 37 | `qwen3.8-27b-nvfp4-tp1-alt.yaml` | RadixArk/Qwen3.8-27B-NVFP4 | vLLM | 1 | NVFP4 | 256k | RTX 5090 variant |
 | 38 | `step-3.7-flash-nvfp4-tp2-miaai.yaml` | stepfun-ai/Step-3.7-Flash-NVFP4 | vLLM | 2 (TP2) | NVFP4 | 65k | **LAUNCHED 2026-10-01, first boot ever — COHERENT BUT WEDGES.** The recipe shipped with no `container:` at all, so it could never have run; sparkrun validates it anyway because the field is optional. Now pinned to `vllm/vllm-openai:stepfun37` (the base image of upstream's wrapper Dockerfile) with `executor_config.entrypoint: ""`, since the image bakes `ENTRYPOINT ["vllm","serve"]` and ate sparkrun's command on the first attempt. **Good news:** this build answers correctly — the exact prompt that returned `" order 8 3 "` noise on the AEON abliterated build (row 10, now removed) produced correct prose here, so the garbage was the AEON quant, NOT Step-3.7, NVFP4, or this pair. It is a reasoning model and leaks chain-of-thought into `content` with a bare `</think>`; set `--reasoning-parser` before exposing it. **Blocker:** the engine died after 2 requests / 196 generated tokens — decode ~10 tok/s, then 5x `shm_broadcast: no available block in 60s`, then `TimeoutError: RPC call to sample_tokens timed out` -> `EngineDeadError`, API server refusing connections while both containers still read "Up". Same failure class as the AEON build, so **the Step-3.7 TP=2 path is broken on this pair regardless of quant** — the earlier "AEON image is broken" conclusion was too narrow. CUDA graphs captured clean (15 s, 1.74 GiB), so graphs are not the cause; `--enforce-eager`, bf16 KV and NCCL-over-TCP were all already spent on the AEON build and all still hung. Measured: 58.4 GiB/rank (same as AEON), weight load 164.4 s, init engine 82.35 s, KV 30.65 GiB = 2,395,878 tokens (36.56x at 65k), launch wall 342.5 s including the 129 GB worker sync over cx7. Image is from 2026-05-28 (vllm 0.1.dev16944) and no newer `stepfun37` tag exists; a newer vLLM is the only untried lever. Weights now on BOTH nodes, blobs hardlinked, so a retry costs only the boot. **Do not put in a serving rotation** |
 
@@ -176,7 +176,10 @@ Before launching, check each recipe's `container:` field:
 - **Ray-based recipes** (`vLLM-Ray`): GLM-5.3, MiMo, Hy3, GLM-5.3-EXL3 — need SSH mesh + Ray cluster ports open across all nodes.
 - Some recipes require **HuggingFace authentication** — set `HF_TOKEN` in your environment.
 - GB10 memory ceiling: `gpu_memory_utilization` in the **0.70–0.85** range is safe; 0.85+ risks NVRM OOM at boot.
-- All MiaAI-Lab recipes are **marked UNVERIFIED** — run `--dry-run` first, then launch and update the `>>>` header with your measured cluster facts.
+- MiaAI-Lab recipes are **unverified until the row says otherwise.** Several have
+  since answered a request on this pair (look for `VERIFIED` / `MEASURED` in
+  Notes). Rows without that note still need `--dry-run`, then a launch, then a
+  header update with measured facts.
 
 ## Uncensored model quality — MEASURED 2026-10-01/02
 
@@ -230,16 +233,20 @@ requests, the third does not survive sustained load.
   `mimo-v2.5-tp2`, `glm-5.3-flash-exl3-tp2`, `qwen3.8-flash-next-nvfp4-tp2-sglang`)
   pointed at Hugging Face repos that now return "repository not found" with a valid
   token, and none had usable weights on either node. The row numbers are not reused.
-  `MODELS.md` lists them with their checkpoints; the 81.6 GiB partial GLM-5.3 EXL3
-  download is still on the head.
+  `MODELS.md` lists them with their checkpoints. **Corrected 2026-11-10:** the
+  81.6 GiB partial GLM-5.3 EXL3 download on the head was deleted after the NAS
+  copy was checked (`HISTORY.md` 2026-11-10).
 
-- **16 of the 48 models in the HF cache are metadata-only stubs, not downloaded weights.**
-  A stub holds config.json and friends and reads as a present model to any `ls` of
-  `~/.cache/huggingface/hub`. This has mislead gap analysis more than once, including
-  commit 379aa6f's "models with weights on disk" list and two rows in this file on
-  2026-10-01. Size the snapshot, do not trust the directory's existence. Current stubs
-  include `nvidia/DeepSeek-V4-Flash-NVFP4` (row 58), `XanuNetworks/North-Mini-Code-1.0-NVFP4`
-  (row 57), and three of the four GLM-5.3 variants.
+- **Stubs vs weights.** A stub holds config.json and friends and reads as a present
+  model to any `ls` of `~/.cache/huggingface/hub`. This has mislead gap analysis
+  more than once, including commit 379aa6f's "models with weights on disk" list
+  and two rows in this file on 2026-10-01. Size the snapshot, do not trust the
+  directory's existence. **Corrected 2026-11-10 / 2026-11-17:** the 2026-10-01
+  "16 of 48" stub count is stale. `MODELS.md` (regenerated 2026-11-17) is the
+  live inventory; the 2026-11-10 cleanup left the head with no stubs or partial
+  downloads. Recipe-side, rows 57 (North-Mini-Code) and 58
+  (`nvidia/DeepSeek-V4-Flash-NVFP4`) are still documented as metadata stubs
+  their recipes cannot launch against.
 
 - Still recipe-less in all 8 registries (re-checked 2026-10-01): `openai/gpt-oss-20b`,
   `sakamakismile/Huihui-Qwen3.6-27B-abliterated-NVFP4-MTP`, `google/gemma-4-E4B-it`.
@@ -260,5 +267,8 @@ requests, the third does not survive sustained load.
   compare report).
 - Qwen-35B DFlash n=11 → 15 sweep; Qwen-27B MTP-XS body A/B.
 - Nemotron tool/reasoning parser names still unverified.
-- MiaAI-Lab recipe validation: please run `--dry-run` and update recipe headers
-  with your cluster's measured facts (GPU memory, endpoint, throughput, tok/s).
+- Remaining MiaAI-Lab ports without a dated `VERIFIED` / `MEASURED` note in this
+  file still need `--dry-run` and a launch window (rows 16, 19–22, 24, 26–27,
+  34, 36–37 as of 2026-12-02). Several former ports are already past that bar
+  (18, 23, 30, 35, and row 17 after the 2026-11-17 NVIDIA-checkpoint boot).
+  Row 38 launched then wedged — see above, not a "please verify" item.

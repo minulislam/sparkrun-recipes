@@ -2,7 +2,9 @@
 # >>> serve shape, model switched to the text-only Qwen/Qwen3-Reranker-4B (no 4B exists in the VL
 # >>> series) for RAG reranking. Container pinned from :latest per IMAGE-POLICY to the tf5 build
 # >>> already on disk; fastsafetensors swapped for plain safetensors (matches this pair's loader
-# >>> policy). UNVERIFIED until launched on this pair.
+# >>> policy). VERIFIED 2026-11-08 (direct): /v1/rerank on the node ranks correctly (test pair
+# >>> 0.726 vs 0.684). SparkRoute 0.3.4 has no rerank/score route — callers hit the container
+# >>> endpoint directly. Same chat-probe caveat as the embedding twin (readiness.inference: false).
 recipe_version: "2"
 model: Qwen/Qwen3-Reranker-4B
 model_revision: 22e683669bc0f0bd69640a1354a6d0aebcfeede5
