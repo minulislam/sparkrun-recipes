@@ -9,9 +9,13 @@
 # >>>      stays on the N-major warp-reduction kernels. sparkrun has no per-run env flag, hence this file.
 # >>>   2. `expert_parallel: 2` — sparkrun's fit planner derives ranks/memory from tensor_parallel and
 # >>>      expert_parallel, not from Atlas's `ep_size`; without it the recipe plans as ONE 110 GB rank.
-# >>>      Even then the planner's per-rank estimate (weights ÷ tp) exceeds the GB10 0.85 cap, so run it
-# >>>      on the `dgx-pair-ep` cluster (same hosts, planner cap 0.95):
-# >>>        sparkrun run ./recipes/minimax-m2.7-nvfp4-atlas-ep2.yaml --cluster dgx-pair-ep
+# >>>      Even then sparkrun 0.4.2 divides weights by tp only (not ep) and estimates 110 GB per rank,
+# >>>      over the GB10 0.90 fit cap. `metadata.model_vram: 66` (2026-12-04) replaces that weight
+# >>>      estimate with the measured per-rank figure (66 GB local-expert weights, see 1.), giving
+# >>>      68.9 GB per rank, so it places on plain `dgx-pair`. Placement only: engine memory is still
+# >>>      gpu_memory_utilization. Re-measure if the Atlas image changes. (The old `dgx-pair-ep`
+# >>>      cluster, cap 0.95, was deleted 2026-12-02.)
+# >>>        sparkrun run ./recipes/minimax/minimax-m2.7-nvfp4-atlas-ep2.yaml --cluster dgx-pair
 # >>>   3. Do NOT use --tp 2: the image lacks 5 TP-attention kernels for (minimax-m2-229b, sm_121, nvfp4)
 # >>>      and refuses to serve without --dangerously-allow-unresolved-kernel-lookups.
 # >>> Model lukealonso/MiniMax-M2.7-NVFP4 (134.5 GB, 25 shards) is on both nodes.
@@ -39,6 +43,7 @@ metadata:
   category: agent
   model_params: 230B
   model_dtype: nvfp4
+  model_vram: 66   # GB per rank at EP=2 (measured); sparkrun 0.4.2 does not divide weights by expert_parallel
   quantization: nvfp4
   kv_dtype: bf16
 
