@@ -1222,3 +1222,16 @@ or cluster work.
   head's `~/.hermes/models` to `/mnt/nas/ai-models/gguf/hermes-gb10/` (3 files, 16.2 GiB) and the
   worker's Ollama store to `/mnt/nas/ai-models/ollama/gx10-spark/` (23 files, 262 MB).
   `Qwen3.8-Flash-Next-UD-IQ4_XS` there is part 1 of 3 only (10.9 MB) and cannot load.
+
+## 2026-12-05: revision-pin audit
+
+- **Pins.** 51 of 54 recipes set `model_revision` and pass `--revision`. All but one pin is cached
+  on the head. The exception is `leanstral-1.5-119b-a6b-tp2` (`bd2ed6e`): the cache holds only
+  `refs/main` and `.no_exist/`, no weights. The three unpinned recipes stay that way: the two Atlas
+  EP2 recipes (Atlas takes no revision flag) and `glm-5.3-flash-abliterated-nvfp4kv-long-tp2`
+  (loads via `model_path`).
+- **Unreferenced snapshots:** 25 on the head, 4 on the worker. They share their weight blobs with
+  pinned snapshots, so removing them would free less than 25 MB. Left in place.
+- **Comment fix** in `glm-5.3-flash-abliterated-nvfp4kv-long-tp2.yaml`: the worker already has
+  `models--local--glm53-flash-ablit-topk2044/snapshots/local` (29 files, 185 GB,
+  `index_topk` 2044), so the "worker copy not yet moved" warning was stale. Not relaunched.

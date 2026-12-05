@@ -48,10 +48,9 @@
 # >>>   accepts it): upstream needs `index_topk` 2044 in
 # >>>   config.json (the SM120/b12x kernels are fixed at a 2048-wide index and GLM adds a tail), and
 # >>>   --hf-config-path breaks vLLM's sparse-backend detection. So
-# >>>   ~/.cache/huggingface/hub/models--local--glm53-flash-ablit-topk2044/snapshots/local on the head
-# >>>   is the snapshot with only config.json changed (2026-11-10 move from spark-forge-local). The
-# >>>   worker copy at ~/.cache/huggingface/spark-forge-local/glm53-flash-ablit-topk2044 is NOT yet
-# >>>   moved; this recipe cannot launch two-node until the worker has the same path.
+# >>>   ~/.cache/huggingface/hub/models--local--glm53-flash-ablit-topk2044/snapshots/local on both
+# >>>   nodes is the snapshot with only config.json changed (2026-11-10 move from spark-forge-local;
+# >>>   worker copy checked 2026-12-05: 29 files, 185 GB, index_topk 2044).
 # >>>   sparkrun does not manage or sync that directory. Recreate it on each node with
 # >>>   mods/glm53-nvfp4kv-overlays/make_topk2044_dir.py if the checkpoint is re-downloaded.
 # >>> Upstream predates the checkpoint's 2026-09-27 re-publish (RedHat-layout body). Whether the
