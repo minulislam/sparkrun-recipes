@@ -1248,3 +1248,14 @@ store files left with one link and no symlink were removed by hand (200 GB). Fre
 215 -> 403 GiB, worker 1.1 -> 1.5 TiB. Laguna-S-2.1 kept (user choice). Recipes rows 62-63 kept and
 marked NAS-only; their SparkRoute bindings removed and `sparkrun proxy sync` run. Three older
 one-link store files from 2026-11-07 (about 8 GB) were left alone. Details in MODELS.md.
+
+## 2026-12-05: one MiniMax M2.7 kept
+
+User asked for one MiniMax M2.7 with full context. Kept `nvidia/MiniMax-M2.7-NVFP4`
+(`minimax-m2.7-nvfp4-vllm-tp2`, full 196,608 context, verified 2026-09-29). Deleted
+`lukealonso/MiniMax-M2.7-NVFP4` (Atlas EP2, 12k context, 27.7 tok/s c=1) from the head after
+confirming the NAS copy by path and size: 135.4 GiB freed, head free 538 GiB. It had no gateway
+binding. The vLLM route's single-stream decode was never measured on the same harness as Atlas.
+Neither MiniMax checkpoint is on the worker; INDEX row 50's "weights on both nodes" corrected.
+DeepSeek: user kept both `deepseek-ai/DeepSeek-V4-Flash-0731` and
+`orcarouter/DeepSeek-V4-Flash-Vision-Uncensored` (both 1M).
