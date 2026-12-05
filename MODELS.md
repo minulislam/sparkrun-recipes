@@ -83,7 +83,7 @@ marked **W**.
 |---|---|---|---|
 | `bullerwins/GLM-5.3-Flash-exl3-4bpw-ablit` | H W | 163.6 | `glm-5.3-flash-exl3-abliterated-tp2` (worker copy made 2026-11-25, 120/120 shards; ready for two-node) |
 | `orcarouter/DeepSeek-V4-Flash-Vision-Uncensored` | H | 156.3 | `deepseek-v4-flash-vision-uncensored-tp2`, `-coder-tp2`, `-ep2` (ep2 UNFIT) |
-| `nvidia/MiniMax-M2.7-NVFP4` | H | 130.3 | `minimax-m2.7-nvfp4-vllm-tp2` |
+| `nvidia/MiniMax-M2.7-NVFP4` | H W | 130.3 | `minimax-m2.7-nvfp4-vllm-tp2` (worker copy 2026-12-05) |
 | `stepfun-ai/Step-3.7-Flash-NVFP4` | H | 120.4 | `step-3.7-flash-nvfp4-tp2-miaai` |
 | `local-inference-lab/Qwen3.8-Flash-Next-NVFP4` | H | 99.0 | `qwen3.8-flash-next-nvfp4-tp2`, `qwen3.8-flash-next-nvfp4-lil-tp1` |
 | `nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4` | H | 74.8 | `nemotron-3-super-120b-nvfp4-tp2` |
@@ -168,7 +168,7 @@ worker 1.5 TiB.
 - `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark` (1.3 GiB, head): no recipe used it.
 - `lukealonso/MiniMax-M2.7-NVFP4` (135.5 GiB, head only): the Atlas EP2 route serves 12k context;
   `nvidia/MiniMax-M2.7-NVFP4` (vLLM TP2, full 196k) is the one MiniMax kept. Head free space
-  after: 538 GiB. The kept checkpoint is head-only; copy it to the worker before a two-node launch.
+  after: 538 GiB. The kept checkpoint was copied to the worker the same day (see HISTORY.md).
 - Config-only stubs (head): `nvidia/DeepSeek-V4-Flash-NVFP4`, `deepseek-ai/DeepSeek-V4-Flash`,
   `deepseek-ai/DeepSeek-V4.1-Flash`, `deepseek-ai/DeepSeek-V4-Flash-Vision-Exp`,
   `thinkingmachines/Inkling-2-Mini`, `turboderp/GLM-5.3-Flash-exl3`,

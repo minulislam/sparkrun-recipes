@@ -1259,3 +1259,8 @@ binding. The vLLM route's single-stream decode was never measured on the same ha
 Neither MiniMax checkpoint is on the worker; INDEX row 50's "weights on both nodes" corrected.
 DeepSeek: user kept both `deepseek-ai/DeepSeek-V4-Flash-0731` and
 `orcarouter/DeepSeek-V4-Flash-Vision-Uncensored` (both 1M).
+- **Worker copy.** `nvidia/MiniMax-M2.7-NVFP4` `e79701c` copied head -> worker with `rsync -a` over
+  CX7 (130.3 GiB, 6 min 47 s, ~328 MB/s). All 30 snapshot files match the head by path and size;
+  adopted and pinned on the worker (`model-cache adopt --pin --apply`). Not launched. The CX7 fabric
+  is now 10.100.144-147.x (head .2, worker .1, one /24 per port); 10.99.x is gone and the worker's
+  management address 10.10.20.11 is on Wi-Fi (`wlP9s9`).
