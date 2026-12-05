@@ -1,3 +1,4 @@
+# >>> WEIGHTS DELETED FROM BOTH NODES 2026-12-05 (NAS copy kept; see MODELS.md). Restore before launching.
 # >>> VERIFIED 2026-10-16 (INDEX row 63) — the 10-13 earlyoom kills do not reproduce with a quieter head.
 # >>>   368,640 ctx served; passkey PASS at 321/35k/132k/264k/266k prompt tokens; 20.5 tok/s c=1; 264k
 # >>>   prefill 159-160 s. Head low-water 3.3 GiB vs the 2.49 GiB earlyoom line: only ~0.8 GiB margin.

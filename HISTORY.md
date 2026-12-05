@@ -1235,3 +1235,16 @@ or cluster work.
 - **Comment fix** in `glm-5.3-flash-abliterated-nvfp4kv-long-tp2.yaml`: the worker already has
   `models--local--glm53-flash-ablit-topk2044/snapshots/local` (29 files, 185 GB,
   `index_topk` 2044), so the "worker copy not yet moved" warning was stale. Not relaunched.
+
+## 2026-12-05: GLM-5.3 NVFP4 weights and 1M-context stubs deleted
+
+User asked to remove 1M-native models that cannot reach 1M here, after confirming a NAS backup.
+Every snapshot file was present on the NAS at the same path and size (not checksummed). Deleted with
+`sparkrun model-cache delete --cluster dgx-pair`: `drowzeys/keys-GLM-5.3-Flash-NVFP4-ablit-l15-43-mtp-l45`
+and `local/glm53-flash-ablit-topk2044` (both nodes), `incoai/GLM-5.3-Flash-DFlash2`, the unused
+`nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark`, and 8 config-only stubs. The head kept
+the GLM bytes in the shared blob store (`model-cache delete` reported 56 KiB freed there), so the 17
+store files left with one link and no symlink were removed by hand (200 GB). Free space: head
+215 -> 403 GiB, worker 1.1 -> 1.5 TiB. Laguna-S-2.1 kept (user choice). Recipes rows 62-63 kept and
+marked NAS-only; their SparkRoute bindings removed and `sparkrun proxy sync` run. Three older
+one-link store files from 2026-11-07 (about 8 GB) were left alone. Details in MODELS.md.

@@ -1,3 +1,4 @@
+# >>> WEIGHTS DELETED FROM BOTH NODES 2026-12-05 (NAS copy kept; see MODELS.md). Restore before launching.
 # >>> VERIFIED 2026-10-13 on dgx-pair (pair to itself), second boot, 3 GiB KV pin.
 # >>>   Context: /v1/models reports max_model_len 262144; over-limit prompt returns HTTP 400.
 # >>>   Boot: ready in ~9.5 min with warm JIT caches (~16 min cold); 90.77 GiB/rank in 468 s;

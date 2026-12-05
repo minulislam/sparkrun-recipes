@@ -46,7 +46,6 @@ Legend: **H** = complete on head, **W** = complete on worker.
 
 | Model | Nodes | GiB | Recipes |
 |---|---|---|---|
-| `local/glm53-flash-ablit-topk2044` | H W | 184.3 | `glm-5.3-flash-abliterated-nvfp4kv-long-tp2` (loads this snapshot via `model_path`) |
 | `thinkingmachines/Inkling-Small-NVFP4` | H W | 159.0 | `inkling-small-nvfp4-tp2-sglang` (drafter `RadixArk/Inkling-Small-DSpark-Preview` is head-only) |
 | `deepseek-ai/DeepSeek-V4-Flash-0731` | H W | 155.4 | `deepseek-v4-flash-0731-tp2`, `deepseek-v4-flash-0731-refusal-dial-tp2` |
 | `dealignai/Qwen3.8-Flash-Next-ABLITERATED-NVFP4` | H W | 125.9 | `qwen3.8-flash-next-abliterated-nvfp4-tp2` |
@@ -82,7 +81,6 @@ marked **W**.
 
 | Model | Nodes | GiB | Recipes |
 |---|---|---|---|
-| `drowzeys/keys-GLM-5.3-Flash-NVFP4-ablit-l15-43-mtp-l45` | H | 184.3 | `glm-5.3-flash-abliterated-nvfp4-tp2` (drafter `incoai/GLM-5.3-Flash-DFlash2` head-only too) |
 | `bullerwins/GLM-5.3-Flash-exl3-4bpw-ablit` | H W | 163.6 | `glm-5.3-flash-exl3-abliterated-tp2` (worker copy made 2026-11-25, 120/120 shards; ready for two-node) |
 | `orcarouter/DeepSeek-V4-Flash-Vision-Uncensored` | H | 156.3 | `deepseek-v4-flash-vision-uncensored-tp2`, `-coder-tp2`, `-ep2` (ep2 UNFIT) |
 | `nvidia/MiniMax-M2.7-NVFP4` | H | 130.3 | `minimax-m2.7-nvfp4-vllm-tp2` |
@@ -106,9 +104,7 @@ containers run `HF_HUB_OFFLINE=1`.
 |---|---|---|---|
 | `z-lab/Qwen3.6-27B-DFlash` | H | 3.2 | `qwen36-27b-aeon-ultimate-nvfp4` |
 | `z-lab/gemma-4-31B-it-DFlash` | H | 2.9 | `gemma4-31b-deckard-heretic-nvfp4` |
-| `incoai/GLM-5.3-Flash-DFlash2` | H | 2.2 | `glm-5.3-flash-abliterated-nvfp4-tp2` |
 | `RadixArk/Inkling-Small-DSpark-Preview` | H | 1.7 | `inkling-small-nvfp4-tp2-sglang` |
-| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark` | H | 1.3 | Nothing: the Lightning recipe's command passes no speculative flags |
 | `nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr` | H | 0.9 | none at present (the Bolt recipe dropped DFlash 2026-11-26: no image has both LiLiCorr and IQ2_XXS) |
 | `z-lab/gemma-4-26B-A4B-it-DFlash` | H | 0.8 | `gemma4-26b-aeon-vllm` |
 | `z-lab/Qwen3.6-35B-A3B-DFlash` | H W | 0.7 | `qwen36-35b-a3b-heretic-nvfp4` |
@@ -138,13 +134,13 @@ as present.
 | Repo | State | Last change | Note |
 |---|---|---|---|
 | `nvidia/Qwen3.8-Flash-Next-FP4-Local` | config + index only | 2026-11-17 | Model of the new `qwen3.8-flash-next-fp4-b12x-tp1` (develop, not verified); download not started |
-| `local-inference-lab/GLM-5.3-Flash-NVFP4` | config + 2 `.incomplete` blobs | 2026-11-16 | Stalled download; no recipe |
-| `nvidia/GLM-5.3-Flash-FP4-Local` | config + 2 `.incomplete` blobs | 2026-11-16 | Stalled download; no recipe |
 | `nvidia/magpie_tts_multilingual_357m` | empty snapshot | 2026-11-12 | TTS model; no recipe |
 | `Qwen/Qwen3-1.7B` | `config.json` only | 2026-11-10 | No recipe |
 
 ## Recipes whose checkpoint is not cached on either node (14 recipes)
 
+- **Deleted 2026-12-05, weights on the NAS only:** `glm-5.3-flash-abliterated-nvfp4-tp2` and
+  `glm-5.3-flash-abliterated-nvfp4kv-long-tp2` (see below). Gateway bindings removed.
 - **Stub only:** `qwen3.8-flash-next-fp4-b12x-tp1` (`nvidia/Qwen3.8-Flash-Next-FP4-Local`, see above).
 - **Deleted 2026-11-10** (only the FP8 was a complete checkpoint; the rest were stubs,
   which were removed from the NAS too): `qwen3.8-27b-fp8-mtp-tp1` (`Qwen/Qwen3.8-27B-FP8`, 28.7 GiB, backup at
@@ -158,6 +154,26 @@ as present.
 
 The `qwen3.8-27b-fp8-mtp-tp1` binding was removed from the gateway when its weights
 were deleted.
+
+## Deleted on 2026-12-05 (user request: 1M-native models that cannot reach 1M here)
+
+Every snapshot file was first checked present at the same path and size on the NAS
+(`/mnt/nas/ai-models/model-backup/huggingface-hub/`; size only, not checksummed). Removed with
+`sparkrun model-cache delete --cluster dgx-pair`, then the 17 shared-store files it left
+unreferenced on the head (200 GB, no symlink to them). Free space after: head 403 GiB,
+worker 1.5 TiB.
+
+- `drowzeys/keys-GLM-5.3-Flash-NVFP4-ablit-l15-43-mtp-l45` and its `local/glm53-flash-ablit-topk2044`
+  copy (184.3 GiB, both nodes): tops out at 368k here; `glm-5.3-flash-exl3-abliterated-tp2`
+  is the 1M GLM. Its drafter `incoai/GLM-5.3-Flash-DFlash2` (2.2 GiB, head) went with it.
+- `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark` (1.3 GiB, head): no recipe used it.
+- Config-only stubs (head): `nvidia/DeepSeek-V4-Flash-NVFP4`, `deepseek-ai/DeepSeek-V4-Flash`,
+  `deepseek-ai/DeepSeek-V4.1-Flash`, `deepseek-ai/DeepSeek-V4-Flash-Vision-Exp`,
+  `thinkingmachines/Inkling-2-Mini`, `turboderp/GLM-5.3-Flash-exl3`,
+  `nvidia/GLM-5.3-Flash-FP4-Local`, `local-inference-lab/GLM-5.3-Flash-NVFP4`.
+
+To restore the GLM NVFP4 recipes, copy both repos back from the NAS to both nodes, re-add the
+two bindings in `~/.config/sparkrun/proxy.yaml`, and run `sparkrun proxy sync`.
 
 ## Deleted on 2026-11-10 (head unless noted)
 
