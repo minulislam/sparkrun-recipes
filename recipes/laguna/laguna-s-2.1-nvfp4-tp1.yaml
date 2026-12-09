@@ -32,6 +32,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 131072
+  context_max: 131072
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, agents]
+  traits: []
+  status: verified
   description: >-
     Poolside Laguna-S-2.1 NVFP4 via vLLM on single DGX Spark / RTX 6000 PRO —
     DFlash speculative decoding. Source-validated by MiaAI-Lab.

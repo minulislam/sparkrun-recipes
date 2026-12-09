@@ -103,6 +103,13 @@ command: |
     --gpu-memory-utilization {gpu_memory_utilization}
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [agents, tools]
+  traits: [uncensored]
+  status: verified
   description: >-
     Qwen3.8 Flash Next abliterated (DevelopingDad, Heretic-style edit of nvidia FP4-Local) on one
     DGX Spark with the B12X stack: PLE tables on disk, fp8 KV, native MTP x4, 262k context. Uncensored.

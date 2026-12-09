@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 262144 -> 1048576 native; weights absent, fit never measured.
 # >>> UNVERIFIED — source: https://github.com/MiaAI-Lab/Leanstral-1.5-119B-A6B_2x_DGX_Sparks_vLLM
 # >>> Please test and run --dry-run first, then update with your verified launch facts.
 
@@ -21,6 +22,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, math]
+  traits: [two-node]
+  status: no-weights
   description: >-
     Mistral Leanstral-1.5-119B-A6B MoE via vLLM on 2x DGX Spark — TP=2, FP8.
     Source-validated by MiaAI-Lab.
@@ -35,7 +43,7 @@ defaults:
   port: 8000
   tensor_parallel: 2
   gpu_memory_utilization: 0.85
-  max_model_len: 262144
+  max_model_len: 1048576
   served_model_name: leanstral-1.5-119b
   enforce_eager: true
 

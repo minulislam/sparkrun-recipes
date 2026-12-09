@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 32768 -> 262144 native; 0.80 leaves ~73 GiB for KV, about 60 GiB needed (as gemma4-26b-aeon at 262144).
 # >>> VERIFIED LAUNCH (host + cluster facts re-verified live 2026-07-08 on head gb10-spark):
 # >>>   sparkrun run ./gemma4-26b-stock-vllm.yaml --cluster default --tp 1
 # >>> Cluster is 'default' (head 10.10.20.10 gb10-spark + worker 10.10.20.11 gx10-spark); 'dgxlab' does NOT exist.
@@ -36,6 +37,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [batch]
+  traits: [uncensored]
+  status: lints
   description: >-
     Gemma 4 26B-A4B MoE NVFP4 (uncensored) on stock community vLLM — no DFlash
     speculative decoding. Single DGX Spark.
@@ -53,7 +61,7 @@ defaults:
   port: 8000
   tensor_parallel: 1
   gpu_memory_utilization: 0.80
-  max_model_len: 32768             # throughput profile; raise toward 262144 for long context
+  max_model_len: 262144             # native
   max_num_seqs: 256
   max_num_batched_tokens: 32768
   served_model_name: gemma4-aeon-uncensored

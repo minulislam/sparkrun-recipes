@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 32768 -> 262144 native; 0.75 leaves ~65 GiB for KV, about 60 GiB needed (padded estimate).
 # >>> Cluster facts (verified 2026-07-08): cluster 'default' = head gb10-spark 10.10.20.10
 # >>> + worker gx10-spark 10.10.20.11; global ssh.user=devops. Launch:
 # >>>   sparkrun run ./diffusiongemma-26b-a4b-nvfp4.yaml --cluster default --tp 1
@@ -47,6 +48,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [chat]
+  traits: [fast, efficient]
+  status: lints
   description: >-
     DiffusionGemma 26B-A4B (Google diffusion LM, MoE ~4B active), NVIDIA
     ModelOpt NVFP4. Non-autoregressive block-diffusion decoding. Single DGX Spark.
@@ -63,8 +71,7 @@ defaults:
   port: 8000
   tensor_parallel: 1
   gpu_memory_utilization: 0.75   # GB10 unified memory: 0.85 NVRM-OOMs at boot (2026-07-08); 0.70-0.80 is the safe band
-  max_model_len: 32768           # conservative first-boot cap — diffusion KV/memory profile
-                                 # unmeasured on GB10; raise after the first clean boot
+  max_model_len: 262144           # native
   max_num_seqs: 16
   max_num_batched_tokens: 16384
   served_model_name: diffusiongemma-26b

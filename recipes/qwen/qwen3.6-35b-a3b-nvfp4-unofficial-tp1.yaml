@@ -24,6 +24,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, vision]
+  traits: []
+  status: lints
   description: >-
     Unsloth Qwen3.6-35B-A3B-NVFP4-Fast on single DGX Spark —
     vLLM b12x linear attention recipe. 256k context.

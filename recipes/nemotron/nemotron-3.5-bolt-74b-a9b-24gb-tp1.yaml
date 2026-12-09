@@ -30,6 +30,13 @@ max_nodes: 1
 container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly-b12x:2026112501
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, tools, coding]
+  traits: []
+  status: verified
   description: NVIDIA Nemotron 3.5 Bolt 74B-A9B 24GB on one DGX Spark, b12x IQ2 kernels (no speculative decoding yet)
   maintainer: NVIDIA (model card Quick Start) / vcruz305 (one-Spark profile) — adapted for this cluster
 

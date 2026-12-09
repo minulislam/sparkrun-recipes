@@ -54,6 +54,13 @@ readiness:
   inference_timeout_s: 600
 
 metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text, image, audio], output: [text]}
+  best_for: [long-context, audio, vision]
+  traits: [two-node]
+  status: verified
   description: >-
     Thinking Machines Inkling-Small NVFP4 via SGLang on 2x DGX Spark —
     DSpark speculative decoding, fp4_mx_block16 KV, 1M context.

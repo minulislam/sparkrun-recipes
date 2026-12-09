@@ -43,6 +43,13 @@ readiness:
   inference_timeout_s: 600
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [agents, tools, reasoning]
+  traits: [uncensored, efficient, two-node]
+  status: benchmarked
   description: >-
     Qwen3.8 Flash Next ABLITERATED (dealignai NVFP4, refusals removed), vision-capable.
     vLLM tensor-parallel across both DGX Sparks, native MTP speculative decoding.

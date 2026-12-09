@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 32768 -> 1048576 native; fit on Atlas EP2 never measured, weights absent.
 # >>> LOCAL COPY of @atlas/deepseek-v4-flash-nvfp4-ep2 (Atlas-Inf/sparkrun-recipes, fetched 2026-10-01).
 # >>> Closes a gap from commit 379aa6f: nvidia/DeepSeek-V4-Flash-NVFP4 had weights on this pair but no
 # >>> recipe in any of the 8 registries as of 2026-09-27. Atlas published one since.
@@ -26,6 +27,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text], output: [text]}
+  best_for: [agents]
+  traits: [two-node]
+  status: no-weights
   description: |
     DeepSeek-V4-Flash (NVFP4) served with pure expert parallelism across two
     GB10 nodes over NCCL/RoCEv2. This model REQUIRES EP=2: the quantized
@@ -40,7 +48,6 @@ metadata:
     ATLAS_EP_GRAPHS=0, so no override is needed here. --speculative is OFF:
     the public checkpoint ships no usable MTP draft weights.
   maintainer: atlas-inf (upstream); spark-forge local copy
-  category: agent
   model_params: 280B
   model_dtype: nvfp4
   model_vram: 77   # GB per rank at EP=2 (~153 GB / 2, unmeasured); sparkrun 0.4.2 does not divide weights by expert_parallel
@@ -53,7 +60,7 @@ defaults:
   tensor_parallel: 1
   expert_parallel: 2
   ep_size: 2
-  max_model_len: 32768
+  max_model_len: 1048576
   max_batch_size: 1
   kv_cache_dtype: fp8
   gpu_memory_utilization: 0.90

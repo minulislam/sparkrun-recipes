@@ -25,6 +25,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: auto
+  context_max: 61440
+  modalities: {input: [text, image], output: [text]}
+  best_for: [tools, reasoning]
+  traits: []
+  status: lints
   description: >-
     NVIDIA Gemma-4-31B-IT-NVFP4 via vLLM with MTP speculative decoding —
     tool calling, thinking/reasoning support.

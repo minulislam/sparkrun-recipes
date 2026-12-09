@@ -1,3 +1,7 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 8 GiB for 262144 tokens,
+# >>>   gpu_memory_utilization 0.8 -> 0.34, frees ~56.0 GiB on the node. If vLLM refuses to start
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
 # >>> VERIFIED 2026-11-17 on gx10-solo with nvidia/Qwen3.6-35B-A3B-NVFP4: ready in 337 s,
 # >>>   max_model_len 262144, correct answer, reasoning split into its own field (qwen3 parser).
 # >>>   Single stream: 512 tokens in 6.8 s = 75.5 tok/s end-to-end. No benchmark ladder yet.
@@ -29,6 +33,13 @@ executor_config:
   entrypoint: ""
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, vision]
+  traits: [fast]
+  status: lints
   description: >-
     NVIDIA Qwen3.6-35B-A3B NVFP4 via vLLM on single DGX Spark. 256k context.
     Recipe from MiaAI-Lab (written for the unsloth build).
@@ -42,7 +53,8 @@ defaults:
   host: 0.0.0.0
   port: 8000
   tensor_parallel: 1
-  gpu_memory_utilization: 0.80
+  gpu_memory_utilization: 0.34   # was 0.8; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 8589934592   # 8 GiB. 2026-12-09 sized to hold one native 262144-token request (20.5 KiB/token, measured mem_qwen36-35b-heretic-batch)
   max_model_len: 262144
   served_model_name: qwen3.6-35b-a3b-nvfp4
 
@@ -54,6 +66,7 @@ command: |
     --port {port} \
     --tensor-parallel-size {tensor_parallel} \
     --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
     --max-model-len {max_model_len} \
     --reasoning-parser qwen3 \
     --trust-remote-code

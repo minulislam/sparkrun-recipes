@@ -35,6 +35,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text], output: [text]}
+  best_for: [long-context, agents]
+  traits: []
+  status: verified
   description: >-
     NVIDIA Nemotron 3.5 Lightning 30B-A3B NVFP4 + DSpark via SGLang on
     DGX Spark / RTX 5090 / RTX 6000 PRO. 1M context (verified on GB10).

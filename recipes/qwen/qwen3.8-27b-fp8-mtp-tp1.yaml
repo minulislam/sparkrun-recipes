@@ -1,3 +1,7 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 15 GiB for 262144 tokens,
+# >>>   gpu_memory_utilization 0.8 -> 0.48, frees ~38.9 GiB on the node. If vLLM refuses to start
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
 # >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 52): 12.3 tok/s c=1 (flat to 32k), 73.4 aggregate
 # >>>   8-way — 30% better batch lane than the NVFP4 sibling, same c=1.
 # >>> COPY of @official/qwen3.8-27b-fp8-mtp-vllm (fetched 2026-09-27, per user request: include registry recipes for
@@ -9,6 +13,13 @@ runtime: vllm
 container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly:20260927  # pinned from :latest 2026-09-28 — build already on disk, verified live
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, tools]
+  traits: []
+  status: lints
   description: Qwen3.8-27B-FP8 — native FP8 format w/ MTP
 
 defaults:
@@ -16,7 +27,8 @@ defaults:
   host: 0.0.0.0
   tensor_parallel: 1
   pipeline_parallel: 1
-  gpu_memory_utilization: 0.8
+  gpu_memory_utilization: 0.48   # was 0.8; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 16106127360   # 15 GiB. 2026-12-09 sized to hold one native 262144-token request (37.2 KiB/token, measured mem_qwen38-27b-fp8)
   max_model_len: 262144
   max_num_batched_tokens: 16384
   load_format: instanttensor
@@ -35,6 +47,7 @@ command: |
     --max-model-len {max_model_len} \
     --max-num-batched-tokens {max_num_batched_tokens} \
     --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
     --enable-auto-tool-choice \
     --tool-call-parser {tool_call_parser} \
     --reasoning-parser {reasoning_parser} \

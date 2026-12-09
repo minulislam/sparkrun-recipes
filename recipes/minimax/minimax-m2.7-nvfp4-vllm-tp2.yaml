@@ -11,6 +11,13 @@ min_nodes: 2
 container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly:20260927  # pinned from :latest 2026-09-28 — build already on disk, verified live
 
 metadata:
+  category: chat
+  context: 196608
+  context_max: 196608
+  modalities: {input: [text], output: [text]}
+  best_for: [agents, coding, tools]
+  traits: [two-node]
+  status: verified
   description: MiniMax-M2.7 NVFP4 (NVIDIA quant)
 
 defaults:

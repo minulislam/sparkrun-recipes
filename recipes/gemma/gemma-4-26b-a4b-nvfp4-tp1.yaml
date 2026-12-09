@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): unset -> 262144 native; KV pinned 66 GiB (240 KiB/token padded estimate), util 0.90 -> 0.78.
 # >>> UNVERIFIED — source: https://github.com/MiaAI-Lab/Gemma-4-26B-A4B-DGX-Spark-18-concurrencies
 # >>> Please test and run --dry-run first, then update with your verified launch facts.
 
@@ -24,6 +25,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [chat, vision]
+  traits: []
+  status: lints
   description: >-
     NVIDIA Gemma-4-26B-A4B NVFP4 via vLLM nightly on single DGX Spark —
     concurrency testing recipe. Source-validated by MiaAI-Lab.
@@ -37,7 +45,9 @@ defaults:
   host: 0.0.0.0
   port: 8000
   tensor_parallel: 1
-  gpu_memory_utilization: 0.90
+  gpu_memory_utilization: 0.78   # admission check only; KV is pinned below
+  kv_cache_bytes: 70866960384   # 66 GiB for one native 262144-token request
+  max_model_len: 262144
   served_model_name: gemma-4-26b-a4b
 
 command: |
@@ -48,4 +58,6 @@ command: |
     --port {port} \
     --tensor-parallel-size {tensor_parallel} \
     --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
+    --max-model-len {max_model_len} \
     --trust-remote-code

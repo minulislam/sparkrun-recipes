@@ -45,6 +45,13 @@ readiness:
   health_timeout_s: 1800
   inference_timeout_s: 600
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [batch]
+  traits: [efficient, uncensored]
+  status: benchmarked
   description: >-
     Qwen3.6 35B-A3B MoE (~3B active), NVFP4 compressed-tensors — BATCH variant:
     no speculative decoding, tuned for aggregate throughput (224 tok/s @ 8-way

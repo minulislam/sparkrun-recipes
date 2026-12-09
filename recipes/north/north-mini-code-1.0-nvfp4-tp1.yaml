@@ -1,3 +1,7 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 30 GiB for 500000 tokens,
+# >>>   gpu_memory_utilization 0.7 -> 0.47, frees ~28.0 GiB on the node. If vLLM refuses to start
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
 # >>> LOCAL COPY of @community/north-mini-code-1.0-nvfp4-vllm-XanuNetworks
 # >>> (spark-arena/community-recipes, fetched 2026-10-01). Submitted upstream by @XanuNetworks.
 # >>> Closes a long-standing gap: as of 2026-09-27 no recipe existed in any of the 8 registries
@@ -23,9 +27,15 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 500000
+  context_max: 500000
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, agents]
+  traits: []
+  status: no-weights
   description: "North Mini Code 1.0 NVFP4 (4-bit) — Cohere 30B / 3B-active MoE agentic coding model, single node. Local copy of the @community XanuNetworks recipe."
   maintainer: "XanuNetworks (upstream); spark-forge local copy"
-  category: agent
   model_params: 30B
   model_dtype: nvfp4
   quantization: compressed-tensors
@@ -35,8 +45,9 @@ defaults:
   port: 8000
   host: 0.0.0.0
   tensor_parallel: 1
-  gpu_memory_utilization: 0.7
-  max_model_len: 262144
+  gpu_memory_utilization: 0.47   # was 0.7; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 32212254720   # 30 GiB. 2026-12-09 sized to hold one native 500000-token request (49.0 KiB/token, padded, computed)
+  max_model_len: 500000
   kv_cache_dtype: fp8
   served_model_name: north-mini-code-nvfp4
   tool_call_parser: cohere_command4
@@ -51,6 +62,7 @@ command: |
       --revision {model_revision} \
       --served-model-name {served_model_name} \
       --gpu-memory-utilization {gpu_memory_utilization} \
+      --kv-cache-memory-bytes {kv_cache_bytes} \
       -tp {tensor_parallel} \
       --host {host} \
       --port {port} \

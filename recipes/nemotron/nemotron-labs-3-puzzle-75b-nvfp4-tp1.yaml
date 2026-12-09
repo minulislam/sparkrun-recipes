@@ -1,3 +1,7 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 4 GiB for 262144 tokens,
+# >>>   gpu_memory_utilization 0.9 -> 0.56, frees ~41.4 GiB on the node. If vLLM refuses to start
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
 # >>> UNVERIFIED — source: https://github.com/MiaAI-Lab/Nemotron-Labs-3-Puzzle-75B-DGX-Spark
 # >>> Please test and run --dry-run first, then update with your verified launch facts.
 
@@ -21,6 +25,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [reasoning]
+  traits: []
+  status: lints
   description: >-
     NVIDIA Nemotron-Labs-3-Puzzle-75B hybrid MoE (Mamba+MoE+Attention) NVFP4
     on single DGX Spark — 256k ctx, MTP k=3, tool calling.
@@ -36,7 +47,8 @@ defaults:
   host: 0.0.0.0
   port: 8000
   tensor_parallel: 1
-  gpu_memory_utilization: 0.90
+  gpu_memory_utilization: 0.56   # was 0.9; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 4294967296   # 4 GiB. 2026-12-09 sized to hold one native 262144-token request (4.0 KiB/token, full-attn, computed)
   max_model_len: 262144
   served_model_name: nemotron-labs-3-puzzle-75b
 
@@ -48,5 +60,6 @@ command: |
     --port {port} \
     --tensor-parallel-size {tensor_parallel} \
     --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
     --max-model-len {max_model_len} \
     --trust-remote-code

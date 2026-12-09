@@ -1,3 +1,5 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 131072 -> 262144 native. DFlash speculative decoding removed:
+# >>>   262144 fits at 0.80 only without the drafter (94 of 96.8 GB measured). Expect lower tok/s than the 23.7 benchmarked with DFlash.
 # >>> VERIFIED LAUNCH (host + cluster facts re-verified live 2026-07-08 on head gb10-spark):
 # >>>   sparkrun run ./qwen36-27b-aeon-ultimate-nvfp4.yaml --cluster default --tp 1
 # >>> Cluster is 'default' (head 10.10.20.10 gb10-spark + worker 10.10.20.11 gx10-spark); 'dgxlab' does NOT exist.
@@ -53,9 +55,16 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [quality, coding, tools]
+  traits: [uncensored]
+  status: lints
   description: >-
     Qwen3.6 27B hybrid (GatedDeltaNet + full attn), NVFP4 compressed-tensors,
-    uncensored 0/100, vision-preserved, DFlash speculative decoding.
+    uncensored 0/100, vision-preserved. DFlash removed 2026-12-09 so native 262144 context fits.
     Flagship quality pick. Single DGX Spark.
   maintainer: AEON-7 (model) — recipe adapted for sparkrun
   model_params: 27B
@@ -73,10 +82,8 @@ defaults:
   port: 8000
   tensor_parallel: 1
   gpu_memory_utilization: 0.80      # 0.85 caused NVRM OOM on the live GB10 (2026-07-08)
-  max_model_len: 131072             # was 262144, which needed 94 of the 96.8 GB budget at 0.80 —
-                                    # the DFlash drafter (+3.3 GB weights + its KV) erases that
-                                    # headroom. Run -o max_model_len=262144 only with the
-                                    # --speculative-config line removed.
+  max_model_len: 262144             # native. Fits at 0.80 only without DFlash: 94 of 96.8 GB measured,
+                                    # and the drafter (+3.3 GB weights + its KV) would overflow it.
   max_num_seqs: 32
   max_num_batched_tokens: 32768     # AEON serve config (was 16384)
   served_model_name: qwen36-27b-aeon
@@ -100,5 +107,4 @@ command: |
       --trust-remote-code \
       --enable-auto-tool-choice \
       --tool-call-parser qwen3_coder \
-      --reasoning-parser qwen3 \
-      --speculative-config '{"method":"dflash","model":"z-lab/Qwen3.6-27B-DFlash","num_speculative_tokens":10}'
+      --reasoning-parser qwen3

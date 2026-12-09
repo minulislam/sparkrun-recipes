@@ -58,6 +58,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 61440
+  context_max: 61440
+  modalities: {input: [text, image], output: [text]}
+  best_for: [quality]
+  traits: [uncensored, efficient]
+  status: benchmarked
   description: >-
     Gemma 4 31B DENSE, NVFP4_AWQ (ModelOpt), thinking + vision, uncensored
     (DECKARD/Heretic), DFlash k=15 on AEON's dedicated patched container.

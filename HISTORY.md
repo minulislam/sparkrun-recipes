@@ -1264,3 +1264,73 @@ DeepSeek: user kept both `deepseek-ai/DeepSeek-V4-Flash-0731` and
   adopted and pinned on the worker (`model-cache adopt --pin --apply`). Not launched. The CX7 fabric
   is now 10.100.144-147.x (head .2, worker .1, one /24 per port); 10.99.x is gone and the worker's
   management address 10.10.20.11 is on Wi-Fi (`wlP9s9`).
+
+## 2026-12-09: DeepSeek coder at 512k, recipe tags, KV-pinned memory budgets
+
+All three changes are lint-only; nothing was launched. The user will test live.
+
+- **DeepSeek coder 512k.** `deepseek-v4-flash-vision-uncensored-coder-tp2` raised from 262,144 to
+  524,288 context; its KV pin goes from 12 to 16 GiB, because vLLM needs about 7.19 GiB of KV for one
+  262k request (measured 2026-09-27), so about 14.4 GiB at 524k. Projected host headroom: about 7 GiB per node.
+- **Tags.** Every recipe now carries `category`, `context`, `context_max`, `modalities`, `best_for`,
+  `traits` and `status` under `metadata:`. Vocabulary in CONTEXT.md "Recipe tags".
+- **Memory budgets.** User asked that small models stop taking 0.7-0.9 of a node. 13 single-node vLLM
+  recipes now pin `kv_cache_bytes` (passed as `--kv-cache-memory-bytes`) to one native-length request
+  plus 25% (40% with speculative decoding), and lower `gpu_memory_utilization` to weights + KV +
+  8 GiB (+3 with a drafter). With the pin set, vLLM ignores the utilization when sizing KV and uses
+  it only for the startup free-memory check. Per-token KV comes from `benchmarks/mem_*.txt` where it
+  was measured; otherwise from config.json. Sparkrun 0.4.2 still reserves the whole GPU per workload
+  (`api/_hosts.py`, `util_fraction=1.0`), so a second sparkrun model on the same node is still refused;
+  the freed memory serves `spark-pinned`, outside co-tenants and host headroom.
+
+| Recipe | Context | KV pin | Utilization | Frees | KV source |
+|---|---|---|---|---|---|
+| `glm-4.7-flash-awq-tp1` | 202752 -> 202752 | 13 GiB | 0.7 -> 0.34 | 43.8 GiB | measured mem_glm47-flash-awq |
+| `muse-glimmer-30b-nvfp4-tp1` | 262144 -> 262144 | 17 GiB | 0.9 -> 0.41 | 59.6 GiB | padded, computed |
+| `nemotron-3-nano-30b-nvfp4-tp1` | 262144 -> 262144 | 4 GiB | 0.7 -> 0.28 | 51.1 GiB | measured mem_nemotron3-nano |
+| `nemotron-labs-3-puzzle-75b-nvfp4-tp1` | 262144 -> 262144 | 4 GiB | 0.9 -> 0.56 | 41.4 GiB | full-attn, computed |
+| `nemotron3-nano-omni-aeon-nvfp4` | 200000 -> 262144 | 4 GiB | 0.7 -> 0.30 | 48.7 GiB | measured on nano (same text arch) |
+| `nex-n2.5-mini-uncensored-nvfp4-tp1` | 262144 -> 262144 | 7 GiB | 0.82 -> 0.33 | 59.6 GiB | full-attn, computed (matches measured qwen3.6-35b) |
+| `north-mini-code-1.0-nvfp4-tp1` | 262144 -> 500000 | 30 GiB | 0.7 -> 0.47 | 28.0 GiB | padded, computed |
+| `qwen3.6-27b-nvfp4-tp1` | 262144 -> 262144 | 22 GiB | 0.9 -> 0.44 | 56.0 GiB | full-attn, computed (measured unsloth 27B: 33 KB/token) |
+| `qwen36-35b-a3b-heretic-nvfp4` | 262144 -> 262144 | 29 GiB | 0.75 -> 0.54 | 25.6 GiB | recipe header: 20 GB needed at 262k |
+| `qwen3.6-35b-a3b-nvfp4-tp1` | 262144 -> 262144 | 8 GiB | 0.8 -> 0.34 | 56.0 GiB | measured mem_qwen36-35b-heretic-batch |
+| `qwen3.8-27b-fp8-mtp-tp1` | 262144 -> 262144 | 15 GiB | 0.8 -> 0.48 | 38.9 GiB | measured mem_qwen38-27b-fp8 |
+| `qwen3.8-27b-nvfp4-tp1-alt` | 262144 -> 262144 | 22 GiB | 0.9 -> 0.44 | 56.0 GiB | full-attn, computed (measured unsloth 27B: 33 KB/token) |
+| `qwen3.8-27b-nvfp4-tp1` | 262144 -> 262144 | 22 GiB | 0.9 -> 0.45 | 54.8 GiB | full-attn, computed (measured 33 KB/token) |
+
+Left at their old budgets because native context fills most of a node (gemma sliding-window
+layers count in full in vLLM's one-request check): `diffusiongemma-26b-a4b-nvfp4`,
+`gemma4-12b-k4-nvfp4-fp8`, `gemma4-26b-aeon-vllm`, `gemma-4-26b-a4b-nvfp4-tp1` (would free 6 GiB),
+`gemma-4-31b-it-nvfp4-tp1`, `gemma4-31b-deckard-heretic-nvfp4`, `qwen36-27b-aeon-ultimate-nvfp4`.
+Also left alone: TP2/EP2, b12x images (a lower budget starves b12x kernel priming), SGLang,
+Atlas, and the already tuned embed/rerank (0.3), refusal dial (0.35), colocate (0.40) and
+Bolt-24GB (0.55). Statuses of the 13 drop to `lints` until relaunched. If one fails with
+"X GiB KV cache is needed" or any cache-block error, raise its `kv_cache_bytes` (X plus 10%, or double it).
+
+## 2026-12-09 (later): every recipe set to its native context where it fits
+
+User rule: a recipe's `max_model_len` equals the model's native maximum (config
+`max_position_embeddings`), never more or less; memory is sized around it and the rest is left
+for other work. Native context first, efficiency second. Lint-only; nothing launched.
+
+- **Raised to native:** DeepSeek refusal dial 393216 -> 1048576 (1M verified 2026-11-25 with
+  this value); DeepSeek coder 524288 -> 1048576 with its KV pin removed (util 0.82 sizes the
+  pool, the path `-tp2` verified at 1M); DeepSeek vision tp2/ep2 auto -> explicit 1048576;
+  diffusiongemma 32768 -> 262144; gemma4-26b-stock 32768 -> 262144; gemma-4-26b-a4b unset ->
+  262144 (KV pin 66 GiB, util 0.78); gemma4-12b 131072 -> 262144 (KV now fp8, pin 53 GiB, util
+  0.70 -> 0.60; bf16 capped near 200K); qwen36-27b-aeon-ultimate 131072 -> 262144 with DFlash
+  removed (its own note: 262144 fits at 0.80 only without the drafter); qwen38 refusal dial
+  65536 -> 262144 (pin 8 -> 16 GiB, util 0.35 -> 0.43); Flash-Next lil 65536 -> 262144 (pin
+  2.5 -> 10 GiB, expect ~100 GiB used); Qwen3 embedding/reranker 32768 -> 40960; hy3 and ling
+  unset -> 262144; Atlas DeepSeek 32768 -> 1048576, Atlas MiniMax 12288 -> 196608, Leanstral
+  262144 -> 1048576 and Step 65536 -> 262144 (none of these four can run now; fit unmeasured).
+- **Lowered to native:** muse-glimmer 262144 -> 131072 (native is 131072), KV pin 17 -> 9 GiB.
+- **Left below native, user decision pending** (native does not fit on this pair as written):
+  `gemma4-31b-deckard-heretic-nvfp4` 61440 and `gemma-4-31b-it-nvfp4-tp1` auto (60 layers x
+  16 KV heads, ~1 MB/token; 262144 needs ~120 GiB even in fp8), `laguna-s-2.1-nvfp4-tp1` 131072
+  (1M needs ~48+ GiB KV on top of 93 GiB weights; TP2 needs worker weights),
+  `qwen36-27b-aeon-colocate` 65536 (a 0.40 co-location profile cannot hold 262144),
+  `deepseek-v4-flash-0731-tp2` 262144 (fp8 KV pool 360k; the refusal dial at lambda 0 is the
+  1M route for these weights), `glm-5.3-flash-abliterated-nvfp4-tp2` 262144 and `-nvfp4kv-long-tp2`
+  368640 (NAS-only; 1M measured not to fit).

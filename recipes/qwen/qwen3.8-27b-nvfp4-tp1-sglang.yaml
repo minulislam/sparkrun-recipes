@@ -21,6 +21,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning]
+  traits: []
+  status: lints
   description: >-
     RadixArk/Qwen3.8-27B-NVFP4 via SGLang on DGX Spark — NVFP4,
     DFlash speculative decoding, full 256K context, 8 concurrent requests.

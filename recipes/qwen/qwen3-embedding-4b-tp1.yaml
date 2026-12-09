@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 32768 -> 40960 native.
 # >>> ADAPTED from @official/qwen3-vl-embedding-8b-vllm (fetched 2026-11-07): same pooling-runner
 # >>> serve shape, model switched to the text-only Qwen/Qwen3-Embedding-4B (no 4B exists in the VL
 # >>> series) for RAG/agent-memory embedding. Container pinned from :latest per IMAGE-POLICY to the
@@ -11,6 +12,13 @@ runtime: vllm
 container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly-tf5:2026092702  # pinned from tf5:latest, build on disk
 
 metadata:
+  category: embedding
+  context: 40960
+  context_max: 40960
+  modalities: {input: [text], output: [embedding]}
+  best_for: [rag]
+  traits: [cheap]
+  status: lints
   description: Qwen3-Embedding-4B — text embedding model for RAG / agent memories (2560-dim, MRL)
 
 # Pooling runners serve no chat route; check the endpoint only (chat probe 404s and fails activation).
@@ -22,7 +30,7 @@ defaults:
   host: 0.0.0.0
   tensor_parallel: 1
   gpu_memory_utilization: 0.3
-  max_model_len: 32768
+  max_model_len: 40960
   load_format: safetensors
 
 command: |

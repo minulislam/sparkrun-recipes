@@ -104,3 +104,24 @@ checkpoint complete on **both** nodes; a TP1 recipe on only one, so a
 single-node checkpoint is not automatically a gap.
 _Avoid_: cluster (ambiguous with a sparkrun cluster name; this pair's cluster
 is `dgx-pair`, not `default`), fleet
+
+### Recipe tags
+
+Every recipe carries these keys at the top of `metadata:` (added 2026-12-09).
+sparkrun ignores them; they are for people and scripts choosing a model. Read
+them with `sparkrun recipe show <recipe> --json`. `recipe search` does not
+match them. Never put these words in the top-level `capabilities:` key: sparkrun
+hands that list to SparkRoute, which routes on it.
+
+| Key | Values |
+|---|---|
+| `category` | `chat`, `embedding`, `rerank` |
+| `context` | the recipe's default `max_model_len` (`auto` where the engine sizes it) |
+| `context_max` | the largest context this pair can serve: proven with an override, or the native maximum when it fits |
+| `modalities` | `input`: `text`, `image`, `audio`, `video`; `output`: `text`, `embedding`, `score` |
+| `best_for` | `chat`, `coding`, `agents`, `tools`, `reasoning`, `quality`, `long-context`, `vision`, `audio`, `video`, `batch`, `rag`, `math` |
+| `traits` | `fast` (measured c=1 at least 50 tok/s), `efficient` (measured 8-way aggregate at least 100 tok/s), `cheap` (one node, at most 40 GiB of memory), `uncensored`, `two-node` |
+| `status` | the bar reached at the current defaults: `benchmarked`, `verified`, `lints`, `unfit`, `nas-only` (weights only on the NAS), `no-weights` |
+
+`fast`, `efficient` and `cheap` come from measured numbers in `INDEX.md`, never
+from model size or name. A recipe with no measurement gets none of them.

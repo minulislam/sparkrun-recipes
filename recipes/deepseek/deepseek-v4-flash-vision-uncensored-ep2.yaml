@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): auto -> explicit 1048576 native.
 # >>> UNFIT ON dgx-pair AS OF 2026-10-16 — the b12x MoE kernel rejects expert parallelism at model load:
 # >>>   ValueError: Mxfp4 MoE backend 'B12X_MXFP4_BF16' does not support the deployment configuration
 # >>>   since kernel does not support parallel config FusedMoEParallelConfig(tp_size=1, ... ep_size=2 ...).
@@ -28,6 +29,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text, image], output: [text]}
+  best_for: [vision]
+  traits: [uncensored, two-node]
+  status: unfit
   description: >-
     DeepSeek V4 Flash Vision uncensored/abliterated (orcarouter), native FP4 experts / FP8 rest.
     b12x stack, tensor-parallel 2 with expert parallelism enabled (EP=2 for the MoE layers).
@@ -56,7 +64,7 @@ defaults:
   port: 8000
   tensor_parallel: 2
   gpu_memory_utilization: 0.82
-  max_model_len: auto
+  max_model_len: 1048576
   block_size: 256
   max_num_seqs: 8
   max_num_batched_tokens: 8192
