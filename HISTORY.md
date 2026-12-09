@@ -1295,7 +1295,7 @@ All three changes are lint-only; nothing was launched. The user will test live.
 | `qwen3.6-27b-nvfp4-tp1` | 262144 -> 262144 | 22 GiB | 0.9 -> 0.44 | 56.0 GiB | full-attn, computed (measured unsloth 27B: 33 KB/token) |
 | `qwen36-35b-a3b-heretic-nvfp4` | 262144 -> 262144 | 29 GiB | 0.75 -> 0.54 | 25.6 GiB | recipe header: 20 GB needed at 262k |
 | `qwen3.6-35b-a3b-nvfp4-tp1` | 262144 -> 262144 | 8 GiB | 0.8 -> 0.34 | 56.0 GiB | measured mem_qwen36-35b-heretic-batch |
-| `qwen3.8-27b-fp8-mtp-tp1` | 262144 -> 262144 | 18 GiB | 0.8 -> 0.50 | 36.5 GiB | measured mem_qwen38-27b-refusal-dial (fp8+MTP) |
+| `qwen3.8-27b-fp8-mtp-tp1` | 262144 -> 262144 | 15 GiB | 0.8 -> 0.48 | 38.9 GiB | measured mem_qwen38-27b-fp8 |
 | `qwen3.8-27b-nvfp4-tp1-alt` | 262144 -> 262144 | 22 GiB | 0.9 -> 0.44 | 56.0 GiB | full-attn, computed (measured unsloth 27B: 33 KB/token) |
 | `qwen3.8-27b-nvfp4-tp1` | 262144 -> 262144 | 22 GiB | 0.9 -> 0.45 | 54.8 GiB | full-attn, computed (measured 33 KB/token) |
 
@@ -1306,4 +1306,4 @@ layers count in full in vLLM's one-request check): `diffusiongemma-26b-a4b-nvfp4
 Also left alone: TP2/EP2, b12x images (a lower budget starves b12x kernel priming), SGLang,
 Atlas, and the already tuned embed/rerank (0.3), refusal dial (0.35), colocate (0.40) and
 Bolt-24GB (0.55). Statuses of the 13 drop to `lints` until relaunched. If one fails with
-"X GiB KV cache is needed to serve one request", raise its `kv_cache_bytes` to X plus 10%.
+"X GiB KV cache is needed" or any cache-block error, raise its `kv_cache_bytes` (X plus 10%, or double it).

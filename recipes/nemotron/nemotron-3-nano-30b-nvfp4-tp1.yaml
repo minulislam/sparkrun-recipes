@@ -1,6 +1,7 @@
 # >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 4 GiB for 262144 tokens,
 # >>>   gpu_memory_utilization 0.7 -> 0.28, frees ~51.1 GiB on the node. If vLLM refuses to start
-# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
 # >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 54): 58.4 tok/s c=1 / 154.6 aggregate 8-way,
 # >>>   flat to 32k, 18.9M-token mamba KV. Single-node only.
 # >>> COPY of @experimental/nemotron-3-nano-nvfp4-vllm (eugr conversion) (fetched 2026-09-27, per user request: include registry recipes for

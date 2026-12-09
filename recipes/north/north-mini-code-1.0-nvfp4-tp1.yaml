@@ -1,6 +1,7 @@
 # >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 30 GiB for 500000 tokens,
 # >>>   gpu_memory_utilization 0.7 -> 0.47, frees ~28.0 GiB on the node. If vLLM refuses to start
-# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
 # >>> LOCAL COPY of @community/north-mini-code-1.0-nvfp4-vllm-XanuNetworks
 # >>> (spark-arena/community-recipes, fetched 2026-10-01). Submitted upstream by @XanuNetworks.
 # >>> Closes a long-standing gap: as of 2026-09-27 no recipe existed in any of the 8 registries

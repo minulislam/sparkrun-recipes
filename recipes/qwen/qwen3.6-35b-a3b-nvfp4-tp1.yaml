@@ -1,6 +1,7 @@
 # >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 8 GiB for 262144 tokens,
 # >>>   gpu_memory_utilization 0.8 -> 0.34, frees ~56.0 GiB on the node. If vLLM refuses to start
-# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
 # >>> VERIFIED 2026-11-17 on gx10-solo with nvidia/Qwen3.6-35B-A3B-NVFP4: ready in 337 s,
 # >>>   max_model_len 262144, correct answer, reasoning split into its own field (qwen3 parser).
 # >>>   Single stream: 512 tokens in 6.8 s = 75.5 tok/s end-to-end. No benchmark ladder yet.

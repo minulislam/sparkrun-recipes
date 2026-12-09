@@ -1,6 +1,7 @@
 # >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 22 GiB for 262144 tokens,
 # >>>   gpu_memory_utilization 0.9 -> 0.44, frees ~56.0 GiB on the node. If vLLM refuses to start
-# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
 # >>> UNVERIFIED — source: https://github.com/MiaAI-Lab/Qwen3.6-27B-NVFP4-vLLM
 # >>> Please test and run --dry-run first, then update with your verified launch facts.
 
