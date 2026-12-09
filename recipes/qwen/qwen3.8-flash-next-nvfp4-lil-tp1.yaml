@@ -1,3 +1,5 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 65536 -> 262144 native; KV pin 2.5 -> 10 GiB. It served at ~93 GiB used
+# >>>   with 2.5 GiB, so expect ~100 GiB: the node has almost no headroom left.
 # >>> VERIFIED 2026-11-17 on gb10-solo (boot 2): ready in 795 s (weights 492 s, engine init 233 s);
 # >>>   /v1/models max_model_len 65536; KV 2.5 GiB = 74,021 tokens (1.13x concurrency at 64K).
 # >>>   17*23 -> "391"; 512-token answer in 15.0 s = 34.0 tok/s end-to-end, single stream, thinking off.
@@ -46,12 +48,12 @@ readiness:
 
 metadata:
   category: chat
-  context: 65536
-  context_max: 65536
+  context: 262144
+  context_max: 262144
   modalities: {input: [text, image], output: [text]}
   best_for: [agents]
   traits: []
-  status: verified
+  status: lints
   description: >-
     Qwen3.8 Flash Next (local-inference-lab NVFP4, modelopt_mixed) on one DGX Spark:
     single sequence, 64K context, pinned 2.5 GiB KV, PLE table on disk, MTP speculative decoding.
@@ -76,8 +78,8 @@ defaults:
   port: 8000
   tensor_parallel: 1
   gpu_memory_utilization: 0.6  # admission check only; see header
-  kv_cache_memory_bytes: 2684354560
-  max_model_len: 65536
+  kv_cache_memory_bytes: 10737418240   # 10 GiB: 262144 needs ~8.84 GiB (65536 needed 2.21, measured)
+  max_model_len: 262144
   max_num_seqs: 1
   kv_cache_dtype: fp8
   max_num_batched_tokens: 2048

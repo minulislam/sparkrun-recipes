@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 12288 -> 196608 native; fit on Atlas EP2 never measured, weights NAS-only.
 # >>> WEIGHTS DELETED 2026-12-05 (NAS copy kept; see MODELS.md). Use minimax-m2.7-nvfp4-vllm-tp2 (full 196k).
 # >>> VERIFIED 2026-09-27 on dgx-pair-ep (INDEX.md row 49): 27.7 tok/s c=1 (18.6 at 8k depth, TTFT 13 s),
 # >>>   no batching win (`max_batch_size 1`). Needs the Aug-27 Atlas image and three memory knobs.
@@ -37,8 +38,8 @@ max_nodes: 2
 
 metadata:
   category: chat
-  context: 12288
-  context_max: 12288
+  context: 196608
+  context_max: 196608
   modalities: {input: [text], output: [text]}
   best_for: [agents, coding]
   traits: [two-node]
@@ -75,7 +76,7 @@ defaults:
   tensor_parallel: 1
   expert_parallel: 2
   ep_size: 2
-  max_model_len: 12288
+  max_model_len: 196608
   max_batch_size: 1
   max_num_batched_tokens: 2048   # --max-prefill-tokens: bound the per-chunk prefill transient (was 8192)
   kv_cache_dtype: bf16

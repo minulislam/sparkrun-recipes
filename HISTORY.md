@@ -1307,3 +1307,30 @@ Also left alone: TP2/EP2, b12x images (a lower budget starves b12x kernel primin
 Atlas, and the already tuned embed/rerank (0.3), refusal dial (0.35), colocate (0.40) and
 Bolt-24GB (0.55). Statuses of the 13 drop to `lints` until relaunched. If one fails with
 "X GiB KV cache is needed" or any cache-block error, raise its `kv_cache_bytes` (X plus 10%, or double it).
+
+## 2026-12-09 (later): every recipe set to its native context where it fits
+
+User rule: a recipe's `max_model_len` equals the model's native maximum (config
+`max_position_embeddings`), never more or less; memory is sized around it and the rest is left
+for other work. Native context first, efficiency second. Lint-only; nothing launched.
+
+- **Raised to native:** DeepSeek refusal dial 393216 -> 1048576 (1M verified 2026-11-25 with
+  this value); DeepSeek coder 524288 -> 1048576 with its KV pin removed (util 0.82 sizes the
+  pool, the path `-tp2` verified at 1M); DeepSeek vision tp2/ep2 auto -> explicit 1048576;
+  diffusiongemma 32768 -> 262144; gemma4-26b-stock 32768 -> 262144; gemma-4-26b-a4b unset ->
+  262144 (KV pin 66 GiB, util 0.78); gemma4-12b 131072 -> 262144 (KV now fp8, pin 53 GiB, util
+  0.70 -> 0.60; bf16 capped near 200K); qwen36-27b-aeon-ultimate 131072 -> 262144 with DFlash
+  removed (its own note: 262144 fits at 0.80 only without the drafter); qwen38 refusal dial
+  65536 -> 262144 (pin 8 -> 16 GiB, util 0.35 -> 0.43); Flash-Next lil 65536 -> 262144 (pin
+  2.5 -> 10 GiB, expect ~100 GiB used); Qwen3 embedding/reranker 32768 -> 40960; hy3 and ling
+  unset -> 262144; Atlas DeepSeek 32768 -> 1048576, Atlas MiniMax 12288 -> 196608, Leanstral
+  262144 -> 1048576 and Step 65536 -> 262144 (none of these four can run now; fit unmeasured).
+- **Lowered to native:** muse-glimmer 262144 -> 131072 (native is 131072), KV pin 17 -> 9 GiB.
+- **Left below native, user decision pending** (native does not fit on this pair as written):
+  `gemma4-31b-deckard-heretic-nvfp4` 61440 and `gemma-4-31b-it-nvfp4-tp1` auto (60 layers x
+  16 KV heads, ~1 MB/token; 262144 needs ~120 GiB even in fp8), `laguna-s-2.1-nvfp4-tp1` 131072
+  (1M needs ~48+ GiB KV on top of 93 GiB weights; TP2 needs worker weights),
+  `qwen36-27b-aeon-colocate` 65536 (a 0.40 co-location profile cannot hold 262144),
+  `deepseek-v4-flash-0731-tp2` 262144 (fp8 KV pool 360k; the refusal dial at lambda 0 is the
+  1M route for these weights), `glm-5.3-flash-abliterated-nvfp4-tp2` 262144 and `-nvfp4kv-long-tp2`
+  368640 (NAS-only; 1M measured not to fit).

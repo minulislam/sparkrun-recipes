@@ -1,3 +1,5 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 65536 -> 262144 native; KV pin 8 -> 16 GiB (46.6 KiB/token measured at 8 GiB / 180,224 tokens),
+# >>>   util 0.35 -> 0.43.
 # >>> VERIFIED 2026-09-27 (fleet sweep) — source: https://huggingface.co/pocharlies/qwen38-27b-uncensored-abliterated-refusal-directions
 # >>> Runtime abliteration works. Measured on this cluster: 19.5 tok/s c=1 (14.8 at 8k, 14.4 at
 # >>> 32k depth), 47.4 aggregate 8-way; 22.0 GiB loaded in 157 s; TTFR 1.04 s.
@@ -84,12 +86,12 @@ executor_config:
 
 metadata:
   category: chat
-  context: 65536
-  context_max: 65536
+  context: 262144
+  context_max: 262144
   modalities: {input: [text, image], output: [text]}
   best_for: [tools]
   traits: [uncensored]
-  status: benchmarked
+  status: lints
   description: >-
     Qwen3.8-27B NVFP4 + native MTP with runtime rank-1 refusal projection.
     Stock weights, 2.6 MB of directions, lambda switchable without restart.
@@ -111,9 +113,9 @@ defaults:
   host: 0.0.0.0
   tensor_parallel: 1
   served_model_name: qwen38-27b
-  max_model_len: 65536
-  gpu_memory_utilization: 0.35
-  kv_cache_bytes: 8589934592     # 8 GiB
+  max_model_len: 262144
+  gpu_memory_utilization: 0.43   # admission check only; KV is pinned below
+  kv_cache_bytes: 17179869184   # 16 GiB for one native 262144-token request
   max_num_seqs: 4
   max_num_batched_tokens: 16384
   # native MTP; the checkpoint ships mtp.* weights.

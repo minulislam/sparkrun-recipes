@@ -1,7 +1,5 @@
-# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 17 GiB for 262144 tokens,
-# >>>   gpu_memory_utilization 0.9 -> 0.41, frees ~59.6 GiB on the node. If vLLM refuses to start
-# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
-# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 262144 -> 131072 native (config max_position_embeddings; the old value exceeded it).
+# >>>   KV pin 17 -> 9 GiB, util 0.41 -> 0.34.
 # >>> UNVERIFIED — source: https://github.com/MiaAI-Lab/Muse-Glimmer-30B-DGX-Spark-RTX-5090-6000-PRO
 # >>> Please test and run --dry-run first, then update with your verified launch facts.
 
@@ -25,8 +23,8 @@ max_nodes: 1
 
 metadata:
   category: chat
-  context: 262144
-  context_max: 262144
+  context: 131072
+  context_max: 131072
   modalities: {input: [text, image], output: [text]}
   best_for: [vision]
   traits: []
@@ -45,9 +43,9 @@ defaults:
   host: 0.0.0.0
   port: 8000
   tensor_parallel: 1
-  gpu_memory_utilization: 0.41   # was 0.9; with a KV pin this only gates vLLM's startup free-memory check
-  kv_cache_bytes: 18253611008   # 17 GiB. 2026-12-09 sized to hold one native 262144-token request (52.0 KiB/token, padded, computed)
-  max_model_len: 262144
+  gpu_memory_utilization: 0.34   # admission check only; KV is pinned below
+  kv_cache_bytes: 9663676416   # 9 GiB for one native 131072-token request
+  max_model_len: 131072
   served_model_name: muse-glimmer-30b
 
 command: |

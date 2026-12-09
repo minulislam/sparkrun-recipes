@@ -1,3 +1,4 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 65536 -> 262144 native; recipe is unfit (wedges) regardless.
 # >>> FIRST-BOOT PREP 2026-10-01 (spark-forge). Source: MiaAI-Lab
 # >>> https://github.com/MiaAI-Lab/Dual-DGX-Spark-Step-3.7-Flash-NVFP4 (cloned at 11b9a41).
 # >>> This recipe shipped with NO `container:` field at all, so it could never launch — sparkrun
@@ -95,7 +96,7 @@ max_nodes: 2
 
 metadata:
   category: chat
-  context: 65536
+  context: 262144
   context_max: 262144
   modalities: {input: [text, image], output: [text]}
   best_for: [reasoning]
@@ -122,7 +123,7 @@ defaults:
   port: 8000
   tensor_parallel: 2
   gpu_memory_utilization: 0.80
-  max_model_len: 65536
+  max_model_len: 262144
   max_num_batched_tokens: 2048
   served_model_name: step-3.7-flash
 

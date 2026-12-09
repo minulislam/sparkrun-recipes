@@ -1,3 +1,6 @@
+# >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 524288 -> 1048576 native. The KV pin is removed so the pool is sized
+# >>>   by gpu_memory_utilization 0.82, the memory path tp2 verified at 1M (11.79 GiB KV, 1.14M tokens).
+# >>>   The 2026-09-26 engine death after a 188k prompt happened on that path; watch host memory.
 # >>> CLI-CODING-AGENT profile of deepseek-v4-flash-vision-uncensored-tp2.yaml. Same weights, same
 # >>>   image, same fp8 KV and safetensors loader (see that file for why each is mandatory). What
 # >>>   differs is tuned for an agent loop against a large codebase rather than for a 1M-token demo.
@@ -63,8 +66,8 @@ readiness:
 
 metadata:
   category: chat
-  context: 524288
-  context_max: 524288
+  context: 1048576
+  context_max: 1048576
   modalities: {input: [text, image], output: [text]}
   best_for: [coding, agents, long-context]
   traits: [uncensored, two-node]
@@ -97,8 +100,7 @@ defaults:
   port: 8000
   tensor_parallel: 2
   gpu_memory_utilization: 0.82
-  kv_cache_bytes: 17179869184   # 16 GiB — 2026-12-09: raised from 12 GiB for 524288 ctx. vLLM needs ~7.19 GiB for one 262144-token request (measured 2026-09-27), so ~14.4 GiB for 524288; 16 GiB leaves margin. Do NOT lower util instead, b12x needs the room
-  max_model_len: 524288
+  max_model_len: 1048576
   block_size: 256
   max_num_seqs: 8
   # MEASURED 2026-09-27 (fleet passes 5-6): at 8192 the first 8k-depth prefill livelocked the worker
@@ -129,7 +131,6 @@ command: |
     --max-num-seqs {max_num_seqs} \
     --max-num-batched-tokens {max_num_batched_tokens} \
     --gpu-memory-utilization {gpu_memory_utilization} \
-    --kv-cache-memory-bytes {kv_cache_bytes} \
     --enable-prefix-caching \
     --enable-chunked-prefill \
     --tokenizer-mode deepseek_v4 \
