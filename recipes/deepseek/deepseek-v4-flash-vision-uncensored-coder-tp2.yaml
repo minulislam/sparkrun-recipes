@@ -17,6 +17,9 @@
 # >>>   weights + KV come out of the same 124 GB the host OS uses, so a 0.82 budget plus a 1M-token
 # >>>   KV pool plus page cache leaves the host on the edge and the cross-node sampling RPC stalls.
 # >>>
+# >>> 2026-12-09: context raised 262144 -> 524288 and KV pin 12 -> 16 GiB at the user's request,
+# >>>   UNVERIFIED at 512k; the numbers below were measured at 262k. Expect ~4 GiB less host headroom.
+# >>>
 # >>> The three changes, all derived from measurement, not taste:
 # >>>   - max_model_len 262144, not auto/1M. KV costs ~10.8 KB/token here (11.79 GiB bought
 # >>>     1,144,794 tokens), so 262k needs only ~2.7 GiB. A 1M pool reserves 10.8 GiB to serve a
@@ -87,8 +90,8 @@ defaults:
   port: 8000
   tensor_parallel: 2
   gpu_memory_utilization: 0.82
-  kv_cache_bytes: 12884901888   # 12 GiB — MEASURED 2026-09-27: vLLM refuses to start with 6 GiB ("7.19 GiB KV cache is needed to serve one 262144-token request"); 12 GiB leaves ~97 GiB free at init   # 6 GiB — see banner; do NOT lower util instead, b12x needs the room
-  max_model_len: 262144
+  kv_cache_bytes: 17179869184   # 16 GiB — 2026-12-09: raised from 12 GiB for 524288 ctx. vLLM needs ~7.19 GiB for one 262144-token request (measured 2026-09-27), so ~14.4 GiB for 524288; 16 GiB leaves margin. Do NOT lower util instead, b12x needs the room
+  max_model_len: 524288
   block_size: 256
   max_num_seqs: 8
   # MEASURED 2026-09-27 (fleet passes 5-6): at 8192 the first 8k-depth prefill livelocked the worker
