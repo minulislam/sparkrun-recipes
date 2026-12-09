@@ -27,6 +27,13 @@ readiness:
   inference_timeout_s: 600
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [agents, tools]
+  traits: [fast, two-node]
+  status: verified
   description: >-
     Qwen3.8 Flash Next (local-inference-lab NVFP4, modelopt_mixed), vision-capable.
     vLLM tensor-parallel across both DGX Sparks, native MTP speculative decoding.

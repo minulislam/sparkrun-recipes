@@ -20,6 +20,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [vision]
+  traits: []
+  status: lints
   description: >-
     Meta Muse Glimmer 30B NVFP4 W4A4 variant on single DGX Spark /
     RTX 5090 / RTX 6000 PRO. 256k context.

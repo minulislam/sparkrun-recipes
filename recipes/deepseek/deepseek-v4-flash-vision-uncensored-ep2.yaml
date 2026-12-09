@@ -28,6 +28,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text, image], output: [text]}
+  best_for: [vision]
+  traits: [uncensored, two-node]
+  status: unfit
   description: >-
     DeepSeek V4 Flash Vision uncensored/abliterated (orcarouter), native FP4 experts / FP8 rest.
     b12x stack, tensor-parallel 2 with expert parallelism enabled (EP=2 for the MoE layers).

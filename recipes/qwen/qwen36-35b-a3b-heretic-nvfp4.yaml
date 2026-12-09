@@ -47,6 +47,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [agents, tools]
+  traits: [fast, efficient, uncensored]
+  status: benchmarked
   description: >-
     Qwen3.6 35B-A3B MoE (~3B active), NVFP4 compressed-tensors, vision + reasoning,
     262K (1M YaRN), DFlash speculative decoding. Fastest "large-feeling" model

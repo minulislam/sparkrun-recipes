@@ -21,6 +21,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [reasoning]
+  traits: []
+  status: lints
   description: >-
     NVIDIA Nemotron-Labs-3-Puzzle-75B hybrid MoE (Mamba+MoE+Attention) NVFP4
     on single DGX Spark — 256k ctx, MTP k=3, tool calling.

@@ -23,9 +23,15 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 500000
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, agents]
+  traits: []
+  status: no-weights
   description: "North Mini Code 1.0 NVFP4 (4-bit) — Cohere 30B / 3B-active MoE agentic coding model, single node. Local copy of the @community XanuNetworks recipe."
   maintainer: "XanuNetworks (upstream); spark-forge local copy"
-  category: agent
   model_params: 30B
   model_dtype: nvfp4
   quantization: compressed-tensors

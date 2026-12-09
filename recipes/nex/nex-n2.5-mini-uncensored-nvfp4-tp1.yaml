@@ -32,6 +32,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [chat]
+  traits: [uncensored]
+  status: unfit
   description: >-
     Nex-N2.5 mini uncensored/abliterated MoE, NVFP4 compressed-tensors,
     vision-capable. Single DGX Spark.

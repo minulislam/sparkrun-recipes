@@ -29,6 +29,13 @@ executor_config:
   entrypoint: ""
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, vision]
+  traits: [fast]
+  status: verified
   description: >-
     NVIDIA Qwen3.6-35B-A3B NVFP4 via vLLM on single DGX Spark. 256k context.
     Recipe from MiaAI-Lab (written for the unsloth build).

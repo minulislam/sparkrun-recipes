@@ -45,6 +45,13 @@ readiness:
   inference_timeout_s: 600
 
 metadata:
+  category: chat
+  context: 65536
+  context_max: 65536
+  modalities: {input: [text, image], output: [text]}
+  best_for: [agents]
+  traits: []
+  status: verified
   description: >-
     Qwen3.8 Flash Next (local-inference-lab NVFP4, modelopt_mixed) on one DGX Spark:
     single sequence, 64K context, pinned 2.5 GiB KV, PLE table on disk, MTP speculative decoding.

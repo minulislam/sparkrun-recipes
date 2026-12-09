@@ -77,6 +77,13 @@ readiness:
   inference_timeout_s: 600
 
 metadata:
+  category: chat
+  context: 393216
+  context_max: 1048576
+  modalities: {input: [text], output: [text]}
+  best_for: [reasoning, tools, long-context]
+  traits: [uncensored, two-node]
+  status: benchmarked
   description: >-
     DeepSeek V4 Flash 0731, stock weights, with a runtime rank-1 refusal projection.
     Lambda is switchable over HTTP without a restart; 0 is bit-exact to the stock model.

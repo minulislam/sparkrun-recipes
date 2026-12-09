@@ -11,6 +11,13 @@ runtime: vllm
 container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly-tf5:2026092702  # pinned from tf5:latest, build on disk
 
 metadata:
+  category: embedding
+  context: 32768
+  context_max: 40960
+  modalities: {input: [text], output: [embedding]}
+  best_for: [rag]
+  traits: [cheap]
+  status: verified
   description: Qwen3-Embedding-4B — text embedding model for RAG / agent memories (2560-dim, MRL)
 
 # Pooling runners serve no chat route; check the endpoint only (chat probe 404s and fails activation).

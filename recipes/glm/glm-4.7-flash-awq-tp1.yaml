@@ -8,6 +8,13 @@ runtime: vllm
 container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly-tf5:2026092702  # pinned from :latest 2026-09-28 — tf5 mirrors main nightly, same manifest as :20260927
 
 metadata:
+  category: chat
+  context: 202752
+  context_max: 202752
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, agents]
+  traits: [efficient]
+  status: verified
   description: GLM-4.7-Flash-AWQ — cyankiwi AWQ quantized GLM-4.7-Flash
 
 # This mod applied MLA patch, but doesn't apply after vllm 0.14.1

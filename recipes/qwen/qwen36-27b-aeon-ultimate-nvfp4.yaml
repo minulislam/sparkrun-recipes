@@ -53,6 +53,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 131072
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [quality, coding, tools]
+  traits: [uncensored]
+  status: benchmarked
   description: >-
     Qwen3.6 27B hybrid (GatedDeltaNet + full attn), NVFP4 compressed-tensors,
     uncensored 0/100, vision-preserved, DFlash speculative decoding.

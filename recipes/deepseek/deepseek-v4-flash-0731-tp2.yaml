@@ -35,6 +35,13 @@ readiness:
   inference_timeout_s: 600
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [reasoning, tools, coding]
+  traits: [efficient, two-node]
+  status: verified
   description: >-
     DeepSeek V4 Flash 0731 (stock, FP4 experts / FP8 rest, in-checkpoint DSpark drafter).
     b12x serving stack, tensor-parallel over 2 Sparks. Local copy of the official recipe.

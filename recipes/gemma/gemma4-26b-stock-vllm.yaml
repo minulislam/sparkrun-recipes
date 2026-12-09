@@ -36,6 +36,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 32768
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [batch]
+  traits: [uncensored]
+  status: lints
   description: >-
     Gemma 4 26B-A4B MoE NVFP4 (uncensored) on stock community vLLM — no DFlash
     speculative decoding. Single DGX Spark.

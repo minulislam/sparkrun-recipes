@@ -43,6 +43,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text, image], output: [text]}
+  best_for: [long-context, vision, reasoning]
+  traits: [uncensored, two-node]
+  status: benchmarked
   description: >-
     DeepSeek V4 Flash Vision uncensored/abliterated (orcarouter), native FP4 experts / FP8 rest,
     vision-capable, in-checkpoint DSpark. b12x serving stack, tensor-parallel over 2 Sparks.

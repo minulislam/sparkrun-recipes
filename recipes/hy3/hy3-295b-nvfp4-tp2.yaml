@@ -20,6 +20,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: auto
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [tools, reasoning]
+  traits: [two-node]
+  status: lints
   description: >-
     KodeloW Hy3-295B NVFP4 W4A16 via vLLM on 2x DGX Spark — TP=2, tool calling.
     Source-validated by MiaAI-Lab.

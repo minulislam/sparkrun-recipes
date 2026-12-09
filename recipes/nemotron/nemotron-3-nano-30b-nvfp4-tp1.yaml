@@ -10,6 +10,13 @@ max_nodes: 1
 container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly:20260927  # pinned from :latest 2026-09-28 — build already on disk, verified live
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [agents, tools, reasoning]
+  traits: [fast, efficient]
+  status: verified
   description: Nemotron-3-Nano NVFP4 — single node only
 
 mods:

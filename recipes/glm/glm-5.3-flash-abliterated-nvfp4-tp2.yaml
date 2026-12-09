@@ -79,6 +79,13 @@ readiness:
   inference_timeout_s: 600
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, tools, vision]
+  traits: [uncensored, two-node]
+  status: nas-only
   description: >-
     GLM-5.3-Flash abliterated (Keys anchor-safe transplant on the RedHat NVFP4 body),
     vision-capable. vLLM tensor-parallel over 2 Sparks, DFlash2 speculative decoding k=7,

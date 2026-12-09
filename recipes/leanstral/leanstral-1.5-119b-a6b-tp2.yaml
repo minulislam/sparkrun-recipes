@@ -21,6 +21,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, math]
+  traits: [two-node]
+  status: no-weights
   description: >-
     Mistral Leanstral-1.5-119B-A6B MoE via vLLM on 2x DGX Spark — TP=2, FP8.
     Source-validated by MiaAI-Lab.

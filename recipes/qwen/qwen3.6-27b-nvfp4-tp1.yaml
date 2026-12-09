@@ -24,6 +24,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, vision]
+  traits: []
+  status: lints
   description: >-
     NVIDIA Qwen3.6-27B NVFP4 via vLLM nightly on single DGX Spark. 256k context.
     Source-validated by MiaAI-Lab.

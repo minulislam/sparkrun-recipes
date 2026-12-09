@@ -21,6 +21,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: auto
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [chat]
+  traits: []
+  status: lints
   description: >-
     inclusionAI/Ling-3.0-flash-int4 via SGLang on DGX Spark — DSpark speculative
     decoding, OpenAI-compatible. Source-validated by MiaAI-Lab.

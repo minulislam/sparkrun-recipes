@@ -9,6 +9,13 @@ runtime: vllm
 container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly:20260927  # pinned from :latest 2026-09-28 — build already on disk, verified live
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, tools]
+  traits: []
+  status: verified
   description: Qwen3.8-27B-FP8 — native FP8 format w/ MTP
 
 defaults:

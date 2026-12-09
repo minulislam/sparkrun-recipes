@@ -36,6 +36,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 65536
+  context_max: 65536
+  modalities: {input: [text, image], output: [text]}
+  best_for: [chat]
+  traits: [uncensored, cheap]
+  status: benchmarked
   description: >-
     Qwen3.6 27B hybrid (GatedDeltaNet + full attn), NVFP4, uncensored, tool
     calling enabled. CO-LOCATION profile: 0.40 GPU / 65K ctx to share one GB10

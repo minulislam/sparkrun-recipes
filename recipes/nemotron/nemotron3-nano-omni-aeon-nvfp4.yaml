@@ -47,6 +47,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 200000
+  context_max: 262144
+  modalities: {input: [text, image, audio, video], output: [text]}
+  best_for: [audio, video, vision, batch]
+  traits: [fast, efficient, uncensored]
+  status: benchmarked
   description: >-
     Nemotron-3 Nano Omni 30B-A3B (hybrid Mamba2 + MoE), NVFP4, any-to-any
     text/image/audio/video. Only audio-capable model. Single DGX Spark.

@@ -47,6 +47,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 32768
+  context_max: 262144
+  modalities: {input: [text], output: [text]}
+  best_for: [chat]
+  traits: [fast, efficient]
+  status: benchmarked
   description: >-
     DiffusionGemma 26B-A4B (Google diffusion LM, MoE ~4B active), NVIDIA
     ModelOpt NVFP4. Non-autoregressive block-diffusion decoding. Single DGX Spark.

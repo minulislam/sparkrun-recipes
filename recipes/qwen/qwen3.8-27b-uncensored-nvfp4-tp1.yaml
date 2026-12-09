@@ -34,6 +34,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [quality, reasoning]
+  traits: [uncensored]
+  status: benchmarked
   description: >-
     Qwen3.8 27B uncensored/abliterated (orcarouter), NVFP4, vision-capable.
     Single DGX Spark. No speculative decoding: the checkpoint declares no MTP heads.

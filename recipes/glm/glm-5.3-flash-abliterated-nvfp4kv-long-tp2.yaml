@@ -80,6 +80,13 @@ readiness:
   inference_timeout_s: 900
 
 metadata:
+  category: chat
+  context: 368640
+  context_max: 368640
+  modalities: {input: [text, image], output: [text]}
+  best_for: [long-context, reasoning]
+  traits: [uncensored, two-node]
+  status: nas-only
   description: >-
     GLM-5.3-Flash abliterated, long-context profile: NVFP4 KV cache (nvfp4_ds_mla) via the
     B12X sparse-MLA backend, 524k context on 2 Sparks, in-checkpoint MTP k=2, eager mode.

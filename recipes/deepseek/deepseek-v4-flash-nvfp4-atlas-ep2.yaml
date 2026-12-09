@@ -26,6 +26,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: 32768
+  context_max: 32768
+  modalities: {input: [text], output: [text]}
+  best_for: [agents]
+  traits: [two-node]
+  status: no-weights
   description: |
     DeepSeek-V4-Flash (NVFP4) served with pure expert parallelism across two
     GB10 nodes over NCCL/RoCEv2. This model REQUIRES EP=2: the quantized
@@ -40,7 +47,6 @@ metadata:
     ATLAS_EP_GRAPHS=0, so no override is needed here. --speculative is OFF:
     the public checkpoint ships no usable MTP draft weights.
   maintainer: atlas-inf (upstream); spark-forge local copy
-  category: agent
   model_params: 280B
   model_dtype: nvfp4
   model_vram: 77   # GB per rank at EP=2 (~153 GB / 2, unmeasured); sparkrun 0.4.2 does not divide weights by expert_parallel

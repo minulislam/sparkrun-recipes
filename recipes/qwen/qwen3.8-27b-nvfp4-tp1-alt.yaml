@@ -19,6 +19,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning]
+  traits: []
+  status: lints
   description: >-
     RadixArk Qwen3.8-27B NVFP4 via vLLM on single DGX Spark / RTX 5090 —
     native 256k ceiling. Source-validated by MiaAI-Lab.

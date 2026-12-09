@@ -63,6 +63,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [agents, tools]
+  traits: [fast, efficient, uncensored]
+  status: benchmarked
   description: >-
     Gemma 4 26B-A4B MoE (top-8/128), NVFP4 compressed-tensors, uncensored.
     AEON vLLM-Ultimate container with DFlash speculative decoding. Single DGX Spark.

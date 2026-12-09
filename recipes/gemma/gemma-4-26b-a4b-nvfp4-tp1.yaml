@@ -24,6 +24,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: auto
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [chat, vision]
+  traits: []
+  status: lints
   description: >-
     NVIDIA Gemma-4-26B-A4B NVFP4 via vLLM nightly on single DGX Spark —
     concurrency testing recipe. Source-validated by MiaAI-Lab.

@@ -31,6 +31,13 @@ min_nodes: 1
 max_nodes: 1
 
 metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning]
+  traits: []
+  status: benchmarked
   description: >-
     Unsloth Qwen3.8-27B NVFP4 via vLLM nightly on single DGX Spark / RTX 6000 PRO.
     256k context. Source-validated by MiaAI-Lab.

@@ -62,6 +62,13 @@ readiness:
   inference_timeout_s: 900
 
 metadata:
+  category: chat
+  context: 524288
+  context_max: 524288
+  modalities: {input: [text, image], output: [text]}
+  best_for: [coding, agents, long-context]
+  traits: [uncensored, two-node]
+  status: lints
   description: >-
     DeepSeek V4 Flash Vision uncensored/abliterated (orcarouter), tuned for CLI coding agents:
     262k context, thinking off by default, prefix caching, headroom for GB10 unified memory.

@@ -83,6 +83,13 @@ executor_config:
   entrypoint: ""
 
 metadata:
+  category: chat
+  context: 65536
+  context_max: 65536
+  modalities: {input: [text, image], output: [text]}
+  best_for: [tools]
+  traits: [uncensored]
+  status: benchmarked
   description: >-
     Qwen3.8-27B NVFP4 + native MTP with runtime rank-1 refusal projection.
     Stock weights, 2.6 MB of directions, lambda switchable without restart.

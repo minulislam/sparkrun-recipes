@@ -36,6 +36,13 @@ min_nodes: 2
 max_nodes: 2
 
 metadata:
+  category: chat
+  context: 12288
+  context_max: 12288
+  modalities: {input: [text], output: [text]}
+  best_for: [agents, coding]
+  traits: [two-node]
+  status: nas-only
   description: |
     MiniMax M2.7 NVFP4 with expert parallelism across two GB10 nodes (Atlas engine).
     Atlas's validated EP=2 configuration: KV cache stays BF16 (FP8/NVFP4 not yet stable
@@ -43,7 +50,6 @@ metadata:
     Local fork: MoE transpose pass disabled to leave room for the KV pool on the
     2026-09 image.
   maintainer: atlas-inf (recipe) — forked for dgx-pair
-  category: agent
   model_params: 230B
   model_dtype: nvfp4
   model_vram: 66   # GB per rank at EP=2 (measured); sparkrun 0.4.2 does not divide weights by expert_parallel
