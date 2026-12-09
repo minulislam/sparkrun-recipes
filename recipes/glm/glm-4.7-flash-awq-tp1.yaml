@@ -1,3 +1,6 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 13 GiB for 202752 tokens,
+# >>>   gpu_memory_utilization 0.7 -> 0.34, frees ~43.8 GiB on the node. If vLLM refuses to start
+# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
 # >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 53): 42.2 tok/s c=1, 110 aggregate 8-way, 17.7 GiB load.
 # >>> COPY of @experimental/glm-4.7-flash-awq-vllm (eugr conversion) (fetched 2026-09-27, per user request: include registry recipes for
 # >>> models whose weights are on dgx-pair). Source content unchanged except where noted.
@@ -14,7 +17,7 @@ metadata:
   modalities: {input: [text], output: [text]}
   best_for: [coding, agents]
   traits: [efficient]
-  status: verified
+  status: lints
   description: GLM-4.7-Flash-AWQ — cyankiwi AWQ quantized GLM-4.7-Flash
 
 # This mod applied MLA patch, but doesn't apply after vllm 0.14.1
@@ -25,7 +28,8 @@ defaults:
   port: 8000
   host: 0.0.0.0
   tensor_parallel: 1
-  gpu_memory_utilization: 0.7
+  gpu_memory_utilization: 0.34   # was 0.7; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 13958643712   # 13 GiB. 2026-12-09 sized to hold one native 202752-token request (52.9 KiB/token, measured mem_glm47-flash-awq)
   max_model_len: 202752
   max_num_batched_tokens: 4096
   max_num_seqs: 64
@@ -42,6 +46,7 @@ command: |
     --max-num-batched-tokens {max_num_batched_tokens} \
     --max-num-seqs {max_num_seqs} \
     --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
     -tp {tensor_parallel} \
     --host {host} \
     --port {port}

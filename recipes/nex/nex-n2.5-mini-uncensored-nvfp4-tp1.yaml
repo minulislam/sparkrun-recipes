@@ -1,3 +1,6 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 7 GiB for 262144 tokens,
+# >>>   gpu_memory_utilization 0.82 -> 0.33, frees ~59.6 GiB on the node. If vLLM refuses to start
+# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
 # >>> UNFIT ON dgx-pair AS OF 2026-10-16 — boots and serves (262,144 ctx, worker, --gpu-mem 0.70,
 # >>>   -o entrypoint='' required: the image bakes ENTRYPOINT ["vllm","serve"]) but output is pure
 # >>>   garbage: every completion is a run of '!' at temperature 0 and 0.7. Same family of symptom as
@@ -53,7 +56,8 @@ defaults:
   host: 0.0.0.0
   port: 8000
   tensor_parallel: 1
-  gpu_memory_utilization: 0.82
+  gpu_memory_utilization: 0.33   # was 0.82; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 7516192768   # 7 GiB. 2026-12-09 sized to hold one native 262144-token request (20.0 KiB/token, full-attn, computed (matches measured qwen3.6-35b))
   max_model_len: 262144
   served_model_name: nex-n2.5-mini-uncensored
 
@@ -65,5 +69,6 @@ command: |
     --port {port} \
     --tensor-parallel-size {tensor_parallel} \
     --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
     --max-model-len {max_model_len} \
     --trust-remote-code

@@ -1,3 +1,6 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 22 GiB for 262144 tokens,
+# >>>   gpu_memory_utilization 0.9 -> 0.44, frees ~56.0 GiB on the node. If vLLM refuses to start
+# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
 # >>> UNVERIFIED — source: https://github.com/MiaAI-Lab/Qwen3.8-27B-NVFP4-RTX-5090
 # >>> Please test and run --dry-run first, then update with your verified launch facts.
 
@@ -39,7 +42,8 @@ defaults:
   host: 0.0.0.0
   port: 8000
   tensor_parallel: 1
-  gpu_memory_utilization: 0.90
+  gpu_memory_utilization: 0.44   # was 0.9; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 23622320128   # 22 GiB. 2026-12-09 sized to hold one native 262144-token request (64.0 KiB/token, full-attn, computed (measured unsloth 27B: 33 KB/token))
   max_model_len: 262144
   served_model_name: qwen3.8-27b-nvfp4-radix
 
@@ -51,5 +55,6 @@ command: |
     --port {port} \
     --tensor-parallel-size {tensor_parallel} \
     --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
     --max-model-len {max_model_len} \
     --trust-remote-code

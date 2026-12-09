@@ -1,3 +1,6 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 4 GiB for 262144 tokens,
+# >>>   gpu_memory_utilization 0.7 -> 0.28, frees ~51.1 GiB on the node. If vLLM refuses to start
+# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
 # >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 54): 58.4 tok/s c=1 / 154.6 aggregate 8-way,
 # >>>   flat to 32k, 18.9M-token mamba KV. Single-node only.
 # >>> COPY of @experimental/nemotron-3-nano-nvfp4-vllm (eugr conversion) (fetched 2026-09-27, per user request: include registry recipes for
@@ -15,8 +18,8 @@ metadata:
   context_max: 262144
   modalities: {input: [text], output: [text]}
   best_for: [agents, tools, reasoning]
-  traits: [fast, efficient]
-  status: verified
+  traits: [fast, efficient, cheap]
+  status: lints
   description: Nemotron-3-Nano NVFP4 — single node only
 
 mods:
@@ -27,7 +30,8 @@ defaults:
   port: 8000
   host: 0.0.0.0
   tensor_parallel: 1
-  gpu_memory_utilization: 0.7
+  gpu_memory_utilization: 0.28   # was 0.7; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 4294967296   # 4 GiB. 2026-12-09 sized to hold one native 262144-token request (3.4 KiB/token, measured mem_nemotron3-nano)
   max_model_len: 262144
   load_format: fastsafetensors
   tool_call_parser: qwen3_coder
@@ -48,4 +52,5 @@ command: |
     --kv-cache-dtype {kv_cache_dtype} \
     --enable-prefix-caching \
     --load-format {load_format} \
-    --gpu-memory-utilization {gpu_memory_utilization}
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes}

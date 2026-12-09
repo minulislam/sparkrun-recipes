@@ -19,6 +19,11 @@
 > Cluster env overrides the probe; recipe-level pins trigger the
 > `managed-comm-env` validator warning instead.
 
+> **2026-12-09 memory budgets (lint-only):** 13 single-node vLLM recipes now pin `kv_cache_bytes` to one
+> native-length request and run at 0.28-0.56 instead of 0.7-0.9 (HISTORY.md 2026-12-09 has the table).
+> Their measured numbers below were taken at the old budgets; each recipe's `metadata.status` is `lints`
+> until it is relaunched. Every recipe also carries tags under `metadata:` (CONTEXT.md "Recipe tags").
+
 All speed numbers below are **measured on this cluster** (2026-07-18 baseline +
 2026-07-25 post-fix validation, greedy decoding, stdlib harness —
 `benchmarks/README.md` indexes the full reports).

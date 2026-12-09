@@ -41,7 +41,7 @@ metadata:
   context_max: 65536
   modalities: {input: [text, image], output: [text]}
   best_for: [chat]
-  traits: [uncensored, cheap]
+  traits: [uncensored]
   status: benchmarked
   description: >-
     Qwen3.6 27B hybrid (GatedDeltaNet + full attn), NVFP4, uncensored, tool

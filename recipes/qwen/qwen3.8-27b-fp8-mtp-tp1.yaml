@@ -1,3 +1,6 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 18 GiB for 262144 tokens,
+# >>>   gpu_memory_utilization 0.8 -> 0.50, frees ~36.5 GiB on the node. If vLLM refuses to start
+# >>>   with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
 # >>> VERIFIED 2026-09-27 on this pair (INDEX.md row 52): 12.3 tok/s c=1 (flat to 32k), 73.4 aggregate
 # >>>   8-way — 30% better batch lane than the NVFP4 sibling, same c=1.
 # >>> COPY of @official/qwen3.8-27b-fp8-mtp-vllm (fetched 2026-09-27, per user request: include registry recipes for
@@ -15,7 +18,7 @@ metadata:
   modalities: {input: [text, image], output: [text]}
   best_for: [reasoning, tools]
   traits: []
-  status: verified
+  status: lints
   description: Qwen3.8-27B-FP8 — native FP8 format w/ MTP
 
 defaults:
@@ -23,7 +26,8 @@ defaults:
   host: 0.0.0.0
   tensor_parallel: 1
   pipeline_parallel: 1
-  gpu_memory_utilization: 0.8
+  gpu_memory_utilization: 0.50   # was 0.8; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 19327352832   # 18 GiB. 2026-12-09 sized to hold one native 262144-token request (46.5 KiB/token, measured mem_qwen38-27b-refusal-dial (fp8+MTP))
   max_model_len: 262144
   max_num_batched_tokens: 16384
   load_format: instanttensor
@@ -42,6 +46,7 @@ command: |
     --max-model-len {max_model_len} \
     --max-num-batched-tokens {max_num_batched_tokens} \
     --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
     --enable-auto-tool-choice \
     --tool-call-parser {tool_call_parser} \
     --reasoning-parser {reasoning_parser} \
