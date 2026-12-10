@@ -1334,3 +1334,14 @@ for other work. Native context first, efficiency second. Lint-only; nothing laun
   `deepseek-v4-flash-0731-tp2` 262144 (fp8 KV pool 360k; the refusal dial at lambda 0 is the
   1M route for these weights), `glm-5.3-flash-abliterated-nvfp4-tp2` 262144 and `-nvfp4kv-long-tp2`
   368640 (NAS-only; 1M measured not to fit).
+
+## 2026-12-10: Laguna-S-2.1 TP2 at native 1M
+
+User asked for two Laguna recipes: the existing TP1 kept at 131072 (one node cannot hold more;
+recorded as a context exception in its header) and a new `laguna-s-2.1-nvfp4-tp2` at the native
+1,048,576. Sized from TP1 measurements: 93.2 GiB weights -> ~46.6 GiB/rank; one 262144 request
+needed 12.35 GiB KV (bf16), so 1M needs ~49.4 GiB, ~24.7 GiB/rank; KV pinned 28 GiB/rank, util
+0.70 (~83 GiB/node). Weights (192 s) and `vllm/vllm-openai:v0.25.1` (19.7 GB, 192 s) copied
+head -> worker over CX7; 61 snapshot files match by path and size; revision adopted and pinned
+on the worker (`--offline`, the Hub inventory was unavailable). Lints only: dry run refused
+because the pair was in use; not launched.

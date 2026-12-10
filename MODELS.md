@@ -55,7 +55,7 @@ Legend: **H** = complete on head, **W** = complete on worker.
 | Model | Nodes | GiB | Recipes |
 |---|---|---|---|
 | `DevelopingDad/Qwen3.8-Flash-Next-FP4-Local-Abliterated` | W | 95.2 | `qwen3.8-flash-next-fp4-abliterated-tp1` (downloaded 2026-11-18, rev fe8c47f) |
-| `poolside/Laguna-S-2.1-NVFP4` | H | 92.9 | `laguna-s-2.1-nvfp4-tp1` |
+| `poolside/Laguna-S-2.1-NVFP4` | H+W | 92.9 | `laguna-s-2.1-nvfp4-tp1`, `laguna-s-2.1-nvfp4-tp2` (worker copy over CX7 2026-12-10: 61 files match the head by path and size; pinned on the worker) |
 | `AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-NVFP4` | H | 25.8 | `qwen36-27b-aeon-ultimate-nvfp4`, `qwen36-27b-aeon-colocate` |
 | `orcarouter/Qwen3.8-27B-Uncensored-NVFP4` | H | 23.0 | `qwen3.8-27b-uncensored-nvfp4-tp1` |
 | `nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB` | H | 22.4 | `nemotron-3.5-bolt-74b-a9b-24gb-tp1` (develop; VERIFIED 2026-11-26 on gb10-solo) |
