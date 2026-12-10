@@ -54,7 +54,7 @@ sparkrun stop ./recipes/<family>/<file>.yaml --cluster dgx-pair --tp 1
 
 ## Recipes
 
-54 recipes live in [`recipes/<family>/`](recipes), registered under
+55 recipes live in [`recipes/<family>/`](recipes), registered under
 `spark-forge`. Full details, placement guidance, and every measured number are
 in [`INDEX.md`](INDEX.md) — the notes below are a pointer, not the source of
 truth.

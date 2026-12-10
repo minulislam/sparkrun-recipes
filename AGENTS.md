@@ -5,14 +5,13 @@
 
 ### Implicit Rules
 - spark-forge registry clones LOCAL main (file://); after committing on develop, fast-forward local main (never push main) then sparkrun registry update spark-forge
-- Worker gx10-spark: mgmt 10.10.20.11 works again (ssh OK 2026-11-17) but has been flaky; CX7 data 10.99.10.11 for rsync
-- Gateway: SparkRoute on 0.0.0.0:4000 since 2026-11-29 (bindings in ~/.config/sparkrun/proxy.yaml, cold_start wait); spark-loader and LiteLLM :4001 stopped
+- Worker gx10-spark: mgmt 10.10.20.11 is on Wi-Fi; copy data over CX7 10.100.144.1 (one /24 per port since 2026-12-05)
+- Gateway: spark-loader on 0.0.0.0:4000 in front of LiteLLM (sparkrun-proxy.service) on 127.0.0.1:4001 since 2026-12-09; SparkRoute off; auto-alias timer disabled
 - Embedder :8000 + reranker :8001 run OUTSIDE sparkrun (docker compose `spark-pinned` on gb10) because sparkrun 0.4.2 reserves a whole GPU per workload
 - gh active account minulislam (rehanpatwary also logged in)
 - sparkrun venv python: ~/.local/share/uv/tools/sparkrun/bin/python (import sparkrun internals)
 - DGX Spark platform tier supplies CUTE_DSL_ARCH=sm_121a and PYTORCH_CUDA_ALLOC_CONF for vllm/sglang (sparkrun/platforms/dgx_spark.py:82)
 - Platform default images are :latest (dgx_spark.py:23) — always set container:
-- Head f1 ports now static: Wired connection 5 = 10.99.10.10/24, 4 = 10.99.11.10/24
 
 ### Key Decisions
 - Decision: Throughput artifact rows in db collection recipes (owner-write, view-read) + built-in fallback — Reason: update numbers without republish
