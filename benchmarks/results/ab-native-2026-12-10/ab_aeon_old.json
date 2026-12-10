@@ -1,0 +1,12 @@
+{
+ "label": "aeon_old",
+ "model": "qwen36-27b-aeon",
+ "max_model_len": 131072,
+ "ttft_s": 0.16,
+ "decode_c1": 17.2,
+ "prefill_tok": 4500,
+ "prefill_tps": 1840.0,
+ "agg8_tps": 69.2,
+ "ready_s": 805,
+ "node_avail_gib_at_ready": 21
+}

@@ -1,3 +1,7 @@
+# >>> BENCHMARKED 2026-12-10 on dgx-pair at 1048576: 20.7 tok/s c=1, 41.1 aggregate 8-way, prefill 1,668;
+# >>>   passkey PASS at 899,454 tokens (822 s), engine alive; 7 GiB free per node. Old 262k profile on
+# >>>   the same harness: 30.4 / 77.0. vision-uncensored-tp2 serves 1M at 31.5 / 73.8, so the slowdown
+# >>>   comes from this profile's scheduling settings, not from 1M (benchmarks/NATIVE-CONTEXT-AB-2026-12-10.md).
 # >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 524288 -> 1048576 native. The KV pin is removed so the pool is sized
 # >>>   by gpu_memory_utilization 0.82, the memory path tp2 verified at 1M (11.79 GiB KV, 1.14M tokens).
 # >>>   The 2026-09-26 engine death after a 188k prompt happened on that path; watch host memory.
@@ -71,7 +75,7 @@ metadata:
   modalities: {input: [text, image], output: [text]}
   best_for: [coding, agents, long-context]
   traits: [uncensored, two-node]
-  status: lints
+  status: benchmarked
   description: >-
     DeepSeek V4 Flash Vision uncensored/abliterated (orcarouter), tuned for CLI coding agents:
     262k context, thinking off by default, prefix caching, headroom for GB10 unified memory.

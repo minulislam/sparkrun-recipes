@@ -1,0 +1,19 @@
+{
+ "label": "vision_tp2_1m",
+ "model": "deepseek-v4-flash-vision-uncensored",
+ "max_model_len": 1048576,
+ "ttft_s": 0.254,
+ "decode_c1": 31.5,
+ "prefill_tok": 3970,
+ "prefill_tps": 12170.0,
+ "agg8_tps": 73.8,
+ "needle": {
+  "prompt_tokens": 899454,
+  "seconds": 736,
+  "passed": true,
+  "answer": "97366733",
+  "key": "97366733"
+ },
+ "alive_after_needle": true,
+ "note": "Served by deepseek-v4-flash-vision-uncensored-tp2 (util 0.82, no KV pin, 1M); measured 2026-12-10 14:30 while the intended coder launch was blocked. prefill_tps is inflated by prefix-cache hits on a repeated prompt; decode and needle are valid."
+}

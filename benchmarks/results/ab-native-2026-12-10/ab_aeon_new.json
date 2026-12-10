@@ -1,0 +1,20 @@
+{
+ "label": "aeon_new",
+ "model": "qwen36-27b-aeon",
+ "max_model_len": 262144,
+ "ttft_s": 0.139,
+ "decode_c1": 8.9,
+ "prefill_tok": 4500,
+ "prefill_tps": 1956.0,
+ "agg8_tps": 64.9,
+ "needle": {
+  "prompt_tokens": 249716,
+  "seconds": 333,
+  "passed": true,
+  "answer": "90983037",
+  "key": "90983037"
+ },
+ "alive_after_needle": true,
+ "ready_s": 0,
+ "node_avail_gib_at_ready": 18
+}
