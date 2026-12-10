@@ -15,7 +15,7 @@ A recipe is **Verified** only when the model boots and answers a real HTTP reque
 
 ```
 1. NO "VERIFIED" STATUS WITHOUT A LIVE COMPLETION RESPONSE ON THIS CLUSTER
-2. NO LAUNCH OR SYNC OVER MANAGEMENT LAN (10.10.20.11) — ALWAYS USE CX7 (10.99.10.11 / 10.99.11.11)
+2. NO LAUNCH OR SYNC OVER MANAGEMENT LAN (10.10.20.11) — ALWAYS USE CX7 (10.100.144.1; any 10.100.14[4-7].1)
 3. NO DUPLICATE RECIPES FOR THE SAME CHECKPOINT + PARALLELISM ROUTE
 ```
 
@@ -31,7 +31,7 @@ digraph recipe_flow {
     merge_hdr [label="Keep canonical file;\nmerge evidence to\nbenchmarks/ & header", shape=box];
     norm [label="Normalize YAML to\nspark-forge contract", shape=box];
     shards [label="All shards complete on\ntarget nodes + hardlinked?", shape=diamond];
-    stage [label="Resume hf download +\nHardlink Xet blobs +\nrsync over CX7 10.99.10.11", shape=box];
+    stage [label="Resume hf download +\nHardlink Xet blobs +\nrsync over CX7 10.100.144.1", shape=box];
     cotenant [label="Node RAM free for\ngpu_memory_utilization?", shape=diamond];
     wait_win [label="Hold launch (or stage as\n# >>> UNBENCHMARKED only\nif operator requests)", shape=box];
     boot [label="Dry-run -> Launch --no-follow\n-> Probe /v1/models & chat", shape=box];
@@ -63,7 +63,7 @@ digraph recipe_flow {
 | **Default Port** | `port: 8000` (`8001` co-locate, `8101` refusal-dial) | `port: 8888` (harness-only port) |
 | **GPU Memory Util** | `0.70–0.82` (or explicit `--kv-cache-memory-bytes` pin) | `0.85+` unpinned (triggers NVRM/earlyoom OOM on 121 GiB GB10) |
 | **Cluster Comm Env** | Inherited from `~/.config/sparkrun/clusters/dgx-pair.yaml` (`f1` ports) | Any `NCCL_IB_HCA`, `NCCL_SOCKET_IFNAME`, `GLOO_*`, `TP_*` in recipe `env:` |
-| **Worker Node Address** | CX7 200GbE data plane: `10.99.10.11` or `10.99.11.11` | Management LAN `10.10.20.11` (`enP7s7` drops carrier / 1GbE) |
+| **Worker Node Address** | CX7 200GbE data plane: `10.100.144.1` (one /24 per port: `10.100.144-147.x`, worker `.1`) | Management LAN `10.10.20.11` (`enP7s7` drops carrier / 1GbE) |
 | **Shard Audit** | Check `*index.json` (`model` + `consolidated`), `MANIFEST.json`, `.incomplete`, `blobs/` symlinks | `ls` or `du -sh` on `models--*` (fooled by 36 KB stubs & Xet symlinks) |
 | **Xet Blobs** | Hardlink `models--*/blobs/*` before `sparkrun` or `rsync` | Leaving relative symlinks (unlinked by `sparkrun 0.3.10` self-rsync `rc=24`) |
 
@@ -129,9 +129,9 @@ defaults:
 
 ## Step-by-Step Verification & Merge Workflow
 
-### 1. Pre-Flight Shard, Hardlink & Drafter Audit (Both Nodes via CX7 `10.99.10.11`)
+### 1. Pre-Flight Shard, Hardlink & Drafter Audit (Both Nodes via CX7 `10.100.144.1`)
 
-Never use `ls` or `du -sh` on `~/.cache/huggingface/hub/models--*` (which hides 36 KB config stubs, `.incomplete` partials, and symlinked blobs). Run this check across **all three** index formats (`*index.json` including `model.safetensors.index.json` and `consolidated.safetensors.index.json`, `MANIFEST.json`, and single-shard weight files) on both `gb10-spark` and `gx10-spark` (`10.99.10.11`):
+Never use `ls` or `du -sh` on `~/.cache/huggingface/hub/models--*` (which hides 36 KB config stubs, `.incomplete` partials, and symlinked blobs). Run this check across **all three** index formats (`*index.json` including `model.safetensors.index.json` and `consolidated.safetensors.index.json`, `MANIFEST.json`, and single-shard weight files) on both `gb10-spark` and `gx10-spark` (`10.100.144.1`):
 
 ```bash
 rtk python3 - << 'EOF'
@@ -176,7 +176,7 @@ for d in sorted(glob.glob(os.path.join(hub, "models--*"))):
 print(json.dumps(out))
 """
 h = json.loads(subprocess.check_output(["python3", "-c", AUDIT]).decode())
-w = json.loads(subprocess.check_output(["ssh", "-o", "ConnectTimeout=5", "devops@10.99.10.11", "python3", "-c", repr(AUDIT)]).decode())
+w = json.loads(subprocess.check_output(["ssh", "-o", "ConnectTimeout=5", "devops@10.100.144.1", "python3", "-c", repr(AUDIT)]).decode())
 for m in sorted(set(h) | set(w)):
     print(f"{m:60s} | H: {h.get(m, {'status':'MISSING','gib':0})} | W: {w.get(m, {'status':'MISSING','gib':0})}")
 EOF
@@ -191,9 +191,9 @@ EOF
   ```bash
   rtk bash -c 'for l in ~/.cache/huggingface/hub/models--<org>--<repo>/blobs/*; do [ -L "$l" ] && ln -f "$(readlink -f "$l")" "$l"; done'
   ```
-- **Sync to worker over 200GbE CX7 (`10.99.10.11` / `10.99.11.11`):** Include any speculative drafter (`DFlash` / `DSpark` / `DFlash2`) because serve containers run `HF_HUB_OFFLINE=1`:
+- **Sync to worker over 200GbE CX7 (`10.100.144.1`):** Include any speculative drafter (`DFlash` / `DSpark` / `DFlash2`) because serve containers run `HF_HUB_OFFLINE=1`:
   ```bash
-  rtk rsync -avP ~/.cache/huggingface/hub/models--<org>--<repo> devops@10.99.10.11:~/.cache/huggingface/hub/
+  rtk rsync -avP ~/.cache/huggingface/hub/models--<org>--<repo> devops@10.100.144.1:~/.cache/huggingface/hub/
   ```
 
 ### 2. Co-Tenant Check, Dry-Run, and Live Probe
@@ -201,7 +201,7 @@ EOF
 1. **Check co-tenants and unified memory on BOTH nodes:**
    ```bash
    rtk docker ps && free -h
-   rtk ssh devops@10.99.10.11 'docker ps && free -h'
+   rtk ssh devops@10.100.144.1 'docker ps && free -h'
    ```
    Do not launch a large model while another container holds significant GB10 unified memory (a co-tenant either triggers NVRM/earlyoom OOM or silently shrinks `max_model_len: auto` to a few hundred tokens). Never stop protected baseline services (`sparkrun-ui`, `spark-searxng`, `sovereign-qdrant`, host `llama-server` on `:18434`).
 2. **Validate & Dry-Run:**
@@ -216,7 +216,7 @@ EOF
      rtk sparkrun run ./recipes/<family>/<name>.yaml --cluster dgx-pair --no-follow
    ```
 4. **Monitor `/tmp/sparkrun_serve.log` & Probe Endpoint:**
-   - vLLM/SGLang output is in `/tmp/sparkrun_serve.log` inside the container (`docker exec <node_0_container> tail -25 /tmp/sparkrun_serve.log`), NOT `docker logs`. On TP2 failures, check **node_1** (`ssh devops@10.99.10.11 docker exec ...`) for the root-cause traceback (node_0 only logs `Engine core initialization failed`).
+   - vLLM/SGLang output is in `/tmp/sparkrun_serve.log` inside the container (`docker exec <node_0_container> tail -25 /tmp/sparkrun_serve.log`), NOT `docker logs`. On TP2 failures, check **node_1** (`ssh devops@10.100.144.1 docker exec ...`) for the root-cause traceback (node_0 only logs `Engine core initialization failed`).
    - Verify `/v1/models` (confirm `max_model_len` was not silently shrunk) and `/v1/chat/completions` (confirm coherent output, not `!` or garbage; probe vision `image_url`, tool calling, and over-limit prompt -> HTTP 400 when applicable).
    - Tear down cleanly with `rtk sparkrun stop ./recipes/<family>/<name>.yaml --cluster dgx-pair` (or `rtk sparkrun cluster status` + `rtk sparkrun stop <cluster_id>`, since a crashed vLLM inside a container still leaves both containers running) and confirm 0 leftover `sparkrun_*` containers on both nodes.
 
@@ -258,7 +258,7 @@ When merging or verifying a recipe in `~/workspace/sparkrun-recipes`:
 | "The cluster is busy with a 40 GiB job, so I'll launch alongside it or mark it Verified from dry-run" | Launching a large TP2 model beside a 40 GiB resident either triggers `NV_ERR_NO_MEMORY` / `earlyoom` or silently shrinks `max_model_len` to a few hundred tokens. Wait for a clean window; leave status as `Lints` / `UNBENCHMARKED` until live-probed. |
 | "It already passed in `miaai-runner/RESULTS.md`, so I'll copy the YAML as-is with `port: 8888` and `gpu_memory_utilization: 0.85`" | `miaai-runner` used harness port `8888`, tested only a 1-sentence prompt (missing the ~32k SM121 `persistent_topk` crash fixed by `mods/glm53-exl3-gb10-topk`), and `0.85` exceeds the repo's `0.70–0.82` ceiling. Always normalize before merging. |
 | "I'll copy `glm-5.3-flash-nvfp4-tp2.yaml` and `qwen3.8-flash-next-nvfp4-tp1.yaml` as separate files so we don't lose yesterday's work" | Both checkpoints already have canonical verified recipes (`glm-5.3-flash-abliterated-nvfp4-tp2.yaml` row 62 and `qwen3.8-flash-next-abliterated-nvfp4-tp2.yaml` row 59), and `-tp1.yaml` for a `TP=2` recipe is a misnomer. Keep one canonical recipe per checkpoint/route and merge the benchmark report into `benchmarks/`. |
-| "I'll `rsync` weights to `10.10.20.11`" | `gx10-spark` management NIC (`10.10.20.11`, `enP7s7`) drops link (`NO-CARRIER`) and is 1GbE. Always use the 200GbE CX7 RoCE fabric (`10.99.10.11` / `10.99.11.11`). |
+| "I'll `rsync` weights to `10.10.20.11`" | `gx10-spark` management NIC (`10.10.20.11`, `enP7s7`) drops link (`NO-CARRIER`) and is 1GbE. Always use the 200GbE CX7 RoCE fabric (`10.100.144.1`). |
 
 ## Red Flags - STOP and Fix Before Proceeding
 
@@ -267,5 +267,5 @@ When merging or verifying a recipe in `~/workspace/sparkrun-recipes`:
 - Keeping a `-tp1.yaml` filename when `tensor_parallel: 2`
 - Checking HF cache with `ls` or `du -sh` instead of verifying `*index.json` + `MANIFEST.json` shard counts and `.incomplete` blobs on both nodes
 - Launching `sparkrun` on an Xet-downloaded model without converting `models--*/blobs/*` symlinks to hardlinks first
-- Using `10.10.20.11` instead of `10.99.10.11` for worker SSH or `rsync`
+- Using `10.10.20.11` instead of `10.100.144.1` for worker SSH or `rsync`
 - Deleting any model checkpoint or directory without checking `proxy.yaml`, NAS backup, and asking the operator

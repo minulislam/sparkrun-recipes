@@ -51,18 +51,15 @@ section on each node (copy it to the worker first).
   `~/.cache/sparkrun/registries/spark-forge`. The working tree is often on
   `develop`, so a commit there is invisible to sparkrun until it reaches `main`.
   Check `git branch --show-current` before committing.
-- **Registry → gateway.** Since 2026-11-29 the gateway is SparkRoute (plugin
-  `sparkroute` 0.3.4, gateway binary 0.0.7 under
-  `~/.cache/sparkrun/gateways/sparkroute/`) on `0.0.0.0:4000`, set by
-  `proxy.gateway: sparkroute` in `~/.config/sparkrun/proxy.yaml`. Its
-  `gateways.sparkroute.bindings` name `@spark-forge/<name>` recipes with
-  `cluster_candidates` and `cold_start: wait`, so a request for a bound model
-  that isn't running cold-starts it. Running models come from discovery
-  (`auto_discover: true`); `auto`/`default` aliases are kept current by the
-  `sparkrun-auto-alias.timer` user unit. `sparkrun proxy unload <recipe>`
-  deletes that recipe's binding; stop a model with `sparkrun stop` instead.
-  `spark-loader` and the LiteLLM `sparkrun-proxy.service` on `:4001` are no
-  longer running; the loader's unit file remains, disabled.
+- **Registry → gateway.** Since 2026-12-09 `proxy.gateway: litellm` in
+  `~/.config/sparkrun/proxy.yaml`: the LiteLLM proxy (`sparkrun-proxy.service`)
+  listens on `127.0.0.1:4001`, and `spark-loader.service` serves `0.0.0.0:4000`
+  in front of it. SparkRoute (plugin `sparkroute` 0.3.4) was switched off after
+  `activation_failed` on the DeepSeek TP2 route; its config is saved as
+  `proxy.yaml.sparkroute-20261209`. `sparkrun-auto-alias.timer` is disabled
+  (2026-12-10), so set the `auto`/`default` aliases by hand with
+  `sparkrun proxy alias add`. `sparkrun proxy unload <recipe>` deletes that
+  recipe's binding; stop a model with `sparkrun stop` instead.
 - **Recipe → weights.** `model:` names the HF repo. `model_revision:` alone does
   not reach vLLM; the `command:` must also pass `--revision {model_revision}`.
   A recipe that loads a local directory sets `model_path:` instead, using the
@@ -128,9 +125,17 @@ section on each node (copy it to the worker first).
   `dgx-pair`. It changes placement only, not what the engine allocates.
 - Two-node comm pins live in `~/.config/sparkrun/clusters/dgx-pair.yaml` under
   `env:`. They are load-bearing; do not move them into recipes.
-- The duplicate IPv4 on the f0 and f1 port of each ConnectX-7 NIC is
-  intentional. Do not re-address it. Do not run `sparkrun setup cx7` or the
-  setup wizard on `dgx-pair`.
+- The CX7 fabric is one /24 per port since 2026-12-05: f0 `10.100.144.x`,
+  f1 `10.100.146.x`, P2 f0 `10.100.145.x`, P2 f1 `10.100.147.x` (head `.2`,
+  worker `.1`). NCCL/Gloo stay pinned to the f1 ports in the cluster `env:`.
+  Copy weights to the worker over CX7 (`10.100.144.1`); its management address
+  `10.10.20.11` is on Wi-Fi. Do not re-address the ports, and do not run
+  `sparkrun setup cx7` or the setup wizard on `dgx-pair`.
+- `ResourceBusy` that never clears means a killed sparkrun command left rows
+  in `~/.config/sparkrun/operations.sqlite3` (0.4.2 never reaps dead owners).
+  Delete only rows whose `pid` no longer exists on the same `boot` id.
+- Shells here export `HF_HUB_OFFLINE=1`; `hf download` then silently does
+  nothing. Prefix downloads with `HF_HUB_OFFLINE=0`.
 - After a worker reboot, run `sparkrun setup check --cluster dgx-pair` before a
   two-node launch.
 - `gpu_memory_utilization` 0.70–0.82. 0.85 has caused NVRM OOM at boot.
@@ -161,14 +166,13 @@ section on each node (copy it to the worker first).
 
 ### Implicit Rules
 - spark-forge registry clones LOCAL main (file://); after committing on develop, fast-forward local main (never push main) then sparkrun registry update spark-forge
-- Worker gx10-spark: mgmt 10.10.20.11 works again (ssh OK 2026-11-17) but has been flaky; CX7 data 10.99.10.11 for rsync
-- Gateway: SparkRoute on 0.0.0.0:4000 since 2026-11-29 (bindings in ~/.config/sparkrun/proxy.yaml, cold_start wait); spark-loader and LiteLLM :4001 stopped
+- Worker gx10-spark: mgmt 10.10.20.11 is on Wi-Fi; copy data over CX7 10.100.144.1 (one /24 per port since 2026-12-05)
+- Gateway: spark-loader on 0.0.0.0:4000 in front of LiteLLM (sparkrun-proxy.service) on 127.0.0.1:4001 since 2026-12-09; SparkRoute off; auto-alias timer disabled
 - Embedder :8000 + reranker :8001 run OUTSIDE sparkrun (docker compose `spark-pinned` on gb10) because sparkrun 0.4.2 reserves a whole GPU per workload
 - gh active account minulislam (rehanpatwary also logged in)
 - sparkrun venv python: ~/.local/share/uv/tools/sparkrun/bin/python (import sparkrun internals)
 - DGX Spark platform tier supplies CUTE_DSL_ARCH=sm_121a and PYTORCH_CUDA_ALLOC_CONF for vllm/sglang (sparkrun/platforms/dgx_spark.py:82)
 - Platform default images are :latest (dgx_spark.py:23) — always set container:
-- Head f1 ports now static: Wired connection 5 = 10.99.10.10/24, 4 = 10.99.11.10/24
 
 ### Key Decisions
 - Decision: Throughput artifact rows in db collection recipes (owner-write, view-read) + built-in fallback — Reason: update numbers without republish
