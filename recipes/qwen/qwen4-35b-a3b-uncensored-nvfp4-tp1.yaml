@@ -1,0 +1,81 @@
+# >>> VERIFIED 2026-12-11 on gb10-solo: /v1/models reports max_model_len 1048576;
+# >>>   port-open 120.4 s, first-token readiness 120.7 s; 62,261 MiB GPU process;
+# >>>   37.7 GiB KV cache = 3,690,576 tokens (3.52x native context).
+# >>>   Math answer 391; get_weather("Dhaka") tool call correct; red-image probe correct;
+# >>>   over-limit prompt returns HTTP 400; engine alive after all probes.
+# >>> BENCHMARKED 2026-12-11 (quick baseline, thinking off): 37.18 tok/s c=1 (128 tokens);
+# >>>   125.63 tok/s aggregate c=8 (512 tokens). Not a full performance ladder.
+# >>> Pin jnjn v0.2: v0.3's quantized lm_head.weight_scale is rejected by both tried vLLM builds.
+# >>> Baseline only, no MTP. FP8 KV; Engram uses file-backed disk offload. Weights and NAS backup
+# >>>   contain 11/11 shards (41.82 GiB). Container is a local immutable retag of
+# >>>   vllm/vllm-openai:qwen4 at vLLM commit f247de72.
+# >>> UNCENSORED: keep the endpoint off public ingress and away from untrusted input.
+recipe_version: "2"
+model: jnjn/Qwen4-35B-A3B-Spark-UC-NVFP4
+model_revision: 7eab17d1e0812ed32c1fbc2ba87a8c36d7e4051d
+runtime: vllm
+container: spark-forge/vllm-qwen4:f247de72
+min_nodes: 1
+max_nodes: 1
+
+executor_config:
+  entrypoint: ""
+  shm_size: 32gb
+
+readiness:
+  port_timeout_s: 1800
+  health_timeout_s: 1800
+  inference_timeout_s: 600
+
+metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text, image, video], output: [text]}
+  best_for: [agents, tools, reasoning, coding]
+  traits: [uncensored, nvfp4, single-node]
+  status: benchmarked
+  description: >-
+    Qwen4 35B A3B uncensored jnjn NVFP4 derivative for one DGX Spark.
+    Baseline vLLM Qwen4 runtime with FP8 KV cache and disk-offloaded Engram.
+  maintainer: jnjn (model) / vLLM (runtime) — adapted for this cluster
+  model_dtype: nvfp4
+  model_vram: 42
+
+env:
+  VLLM_USE_RUST_FRONTEND: "1"
+  VLLM_MARLIN_USE_ATOMIC_ADD: "1"
+  FLASHINFER_ALLOW_EXPERIMENTAL_AUTO_BACKENDS: "1"
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.52
+  max_model_len: 1048576
+  max_num_seqs: 4
+  max_num_batched_tokens: 4096
+  kv_cache_dtype: fp8
+  load_format: safetensors
+  served_model_name: qwen4-35b-a3b-uncensored
+
+command: |
+  vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --trust-remote-code \
+    --tensor-parallel-size {tensor_parallel} \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --max-model-len {max_model_len} \
+    --max-num-seqs {max_num_seqs} \
+    --max-num-batched-tokens {max_num_batched_tokens} \
+    --load-format {load_format} \
+    --kv-cache-dtype {kv_cache_dtype} \
+    --attention-config.indexer_kv_dtype fp8 \
+    --engram-config '{"disk_offload":true,"cpu_offload":false}' \
+    --disable-flashinfer-autotune \
+    --reasoning-parser qwen4 \
+    --tool-call-parser qwen4 \
+    --enable-auto-tool-choice
