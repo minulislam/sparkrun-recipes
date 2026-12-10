@@ -1,0 +1,12 @@
+{
+ "label": "gemma_old",
+ "model": "gemma4-12b-k4",
+ "max_model_len": 131072,
+ "ttft_s": 0.109,
+ "decode_c1": 21.2,
+ "prefill_tok": 4500,
+ "prefill_tps": 3717.0,
+ "agg8_tps": 152.8,
+ "ready_s": 451,
+ "node_avail_gib_at_ready": 31
+}

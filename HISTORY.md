@@ -1334,3 +1334,36 @@ for other work. Native context first, efficiency second. Lint-only; nothing laun
   `deepseek-v4-flash-0731-tp2` 262144 (fp8 KV pool 360k; the refusal dial at lambda 0 is the
   1M route for these weights), `glm-5.3-flash-abliterated-nvfp4-tp2` 262144 and `-nvfp4kv-long-tp2`
   368640 (NAS-only; 1M measured not to fit).
+
+## 2026-12-10: Laguna-S-2.1 TP2 at native 1M
+
+User asked for two Laguna recipes: the existing TP1 kept at 131072 (one node cannot hold more;
+recorded as a context exception in its header) and a new `laguna-s-2.1-nvfp4-tp2` at the native
+1,048,576. Sized from TP1 measurements: 93.2 GiB weights -> ~46.6 GiB/rank; one 262144 request
+needed 12.35 GiB KV (bf16), so 1M needs ~49.4 GiB, ~24.7 GiB/rank; KV pinned 28 GiB/rank, util
+0.70 (~83 GiB/node). Weights (192 s) and `vllm/vllm-openai:v0.25.1` (19.7 GB, 192 s) copied
+head -> worker over CX7; 61 snapshot files match by path and size; revision adopted and pinned
+on the worker (`--offline`, the Hub inventory was unavailable). Lints only: dry run refused
+because the pair was in use; not launched.
+
+## 2026-12-10: native-context A/B on the three costly changes
+
+Live A/B on the same harness for the recipes the native-context change made slower or riskier
+(full table: `benchmarks/NATIVE-CONTEXT-AB-2026-12-10.md`, raw JSON in
+`benchmarks/results/ab-native-2026-12-10/`). New settings all passed a passkey near native max.
+
+- gemma4-12b fp8 KV at 262k: 21.6 / 161.3 tok/s vs 21.2 / 152.8 at the old 131k bf16. No cost.
+- aeon-ultimate at 262k without DFlash: 8.9 / 64.9 vs 17.2 / 69.2 at 131k with DFlash. Kept native.
+- DeepSeek coder at 1M: 20.7 / 41.1 vs 30.4 / 77.0 at 262k; vision-uncensored-tp2 at 1M runs
+  31.5 / 73.8, so the coder's scheduling settings, not 1M, cause the gap (not yet isolated).
+  Both 1M routes survived a 899,454-token prompt.
+
+Also fixed: pinned snapshots of `AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-NVFP4` (cdbd3d0),
+`AEON-7/Gemma-4-12B-it-AEON-Abliterated-K4-NVFP4-FP8` (69c97d2) and
+`AEON-7/Nemotron-3-Nano-Omni-AEON-Ultimate-Uncensored-NVFP4` (fecf8ab) had weights but no
+tokenizer files on the head, so vLLM failed at boot; fetched with `HF_HUB_OFFLINE=0 hf download
+--exclude "*.safetensors"`. Copied the aeon, `z-lab/Qwen3.6-27B-DFlash` and gemma4-12b repos to
+the worker over CX7 for parallel TP1 runs. `sparkrun-auto-alias` caused stale sparkrun locks
+(25 s SIGKILL of `sparkrun proxy alias add`): script timeouts raised to 600/120 s, timer moved to
+5 min and then disabled by the user; gateway `sparkrun-proxy.service` had crash-looped 9,630
+times since 2026-12-09 10:46 and recovered once the stale lock rows were removed.

@@ -1,0 +1,65 @@
+# >>> NEW 2026-12-10 — two-node, full native 1,048,576 context. Sibling of laguna-s-2.1-nvfp4-tp1.yaml
+# >>>   (131072, the most one node holds). LINTS ONLY: not launched yet.
+# >>> Sizing, from the TP1 measurements (mem_laguna-s-2.1.txt, 2026-09-27):
+# >>>   - weights 93.2 GiB loaded at TP1 -> ~46.6 GiB per rank at TP2.
+# >>>   - vLLM said "12.35 GiB KV cache is needed to serve one request" at 262144 (bf16 KV),
+# >>>     ~47 KiB/token -> ~49.4 GiB at 1,048,576, split over 2 ranks (8 KV heads) -> ~24.7 GiB/rank.
+# >>>   - KV pinned at 28 GiB per rank (about 15% margin); util 0.70 only gates vLLM's startup
+# >>>     free-memory check: 46.6 + 28 + ~8 graphs/activations = ~83 GiB of 121.7 per node.
+# >>>   If boot fails with "X GiB KV cache is needed", raise kv_cache_bytes to X plus 10%.
+# >>> Needs the weights AND vllm/vllm-openai:v0.25.1 on BOTH nodes (MODELS.md).
+
+recipe_version: "2"
+model: poolside/Laguna-S-2.1-NVFP4
+model_revision: 826aacdf6d8b2699d4e367def6f17c83b06044c2
+runtime: vllm
+container: vllm/vllm-openai:v0.25.1
+# Same image as the TP1 recipe; it bakes ENTRYPOINT ["vllm","serve"], so blank it (see TP1 header).
+executor_config:
+  entrypoint: ""
+min_nodes: 2
+max_nodes: 2
+
+metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, agents, long-context]
+  traits: [two-node]
+  status: lints
+  description: >-
+    Poolside Laguna-S-2.1 NVFP4 on both DGX Sparks (TP2) at its full native 1M context.
+    Two-node sibling of laguna-s-2.1-nvfp4-tp1 (131k, one node).
+  maintainer: spark-forge (from MiaAI-Lab's TP1 recipe)
+  model_params: 30B
+  model_dtype: nvfp4
+  quantization: nvfp4
+  quant_bits: 4
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 2
+  gpu_memory_utilization: 0.70   # admission check only; KV is pinned below
+  kv_cache_bytes: 30064771072    # 28 GiB per rank for one native 1,048,576-token request
+  max_model_len: 1048576         # native max_position_embeddings
+  served_model_name: laguna-s-2.1-nvfp4
+
+command: |
+  vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --tensor-parallel-size {tensor_parallel} \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
+    --max-model-len {max_model_len} \
+    --trust-remote-code
+
+# TP1 loaded 93 GiB in 605 s; give the two-node cold load and 1M graph capture room.
+readiness:
+  port_timeout_s: 2400
+  health_timeout_s: 2400
+  inference_timeout_s: 600

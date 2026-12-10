@@ -1,3 +1,6 @@
+# >>> BENCHMARKED 2026-12-10 on gb10-solo at 262144 without DFlash: 8.9 tok/s c=1, 64.9 aggregate 8-way,
+# >>>   prefill 1,956 tok/s; passkey PASS at 249,716 tokens (333 s), engine alive; 18 GiB host free.
+# >>>   Same harness at the old 131k + DFlash: 17.2 / 69.2 (benchmarks/NATIVE-CONTEXT-AB-2026-12-10.md).
 # >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 131072 -> 262144 native. DFlash speculative decoding removed:
 # >>>   262144 fits at 0.80 only without the drafter (94 of 96.8 GB measured). Expect lower tok/s than the 23.7 benchmarked with DFlash.
 # >>> VERIFIED LAUNCH (host + cluster facts re-verified live 2026-07-08 on head gb10-spark):
@@ -61,7 +64,7 @@ metadata:
   modalities: {input: [text, image], output: [text]}
   best_for: [quality, coding, tools]
   traits: [uncensored]
-  status: lints
+  status: benchmarked
   description: >-
     Qwen3.6 27B hybrid (GatedDeltaNet + full attn), NVFP4 compressed-tensors,
     uncensored 0/100, vision-preserved. DFlash removed 2026-12-09 so native 262144 context fits.

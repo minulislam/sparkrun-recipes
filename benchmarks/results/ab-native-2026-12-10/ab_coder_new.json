@@ -1,0 +1,20 @@
+{
+ "label": "coder_new",
+ "model": "deepseek-v4-coder",
+ "max_model_len": 1048576,
+ "ttft_s": 0.252,
+ "decode_c1": 20.7,
+ "prefill_tok": 3970,
+ "prefill_tps": 1668.0,
+ "agg8_tps": 41.1,
+ "needle": {
+  "prompt_tokens": 899454,
+  "seconds": 822,
+  "passed": true,
+  "answer": "62290925",
+  "key": "62290925"
+ },
+ "alive_after_needle": true,
+ "ready_s": 698,
+ "node_avail_gib_at_ready": 7
+}

@@ -1,0 +1,12 @@
+{
+ "label": "coder_old",
+ "model": "deepseek-v4-coder",
+ "max_model_len": 262144,
+ "ttft_s": 0.207,
+ "decode_c1": 30.4,
+ "prefill_tok": 3970,
+ "prefill_tps": 1857.0,
+ "agg8_tps": 77.0,
+ "ready_s": 532,
+ "node_avail_gib_at_ready": 11
+}

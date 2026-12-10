@@ -1,0 +1,20 @@
+{
+ "label": "gemma_new",
+ "model": "gemma4-12b-k4",
+ "max_model_len": 262144,
+ "ttft_s": 0.145,
+ "decode_c1": 21.6,
+ "prefill_tok": 4500,
+ "prefill_tps": 4327.0,
+ "agg8_tps": 161.3,
+ "needle": {
+  "prompt_tokens": 249719,
+  "seconds": 468,
+  "passed": true,
+  "answer": "99619989",
+  "key": "99619989"
+ },
+ "alive_after_needle": true,
+ "ready_s": 446,
+ "node_avail_gib_at_ready": 42
+}

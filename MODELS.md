@@ -55,8 +55,8 @@ Legend: **H** = complete on head, **W** = complete on worker.
 | Model | Nodes | GiB | Recipes |
 |---|---|---|---|
 | `DevelopingDad/Qwen3.8-Flash-Next-FP4-Local-Abliterated` | W | 95.2 | `qwen3.8-flash-next-fp4-abliterated-tp1` (downloaded 2026-11-18, rev fe8c47f) |
-| `poolside/Laguna-S-2.1-NVFP4` | H | 92.9 | `laguna-s-2.1-nvfp4-tp1` |
-| `AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-NVFP4` | H | 25.8 | `qwen36-27b-aeon-ultimate-nvfp4`, `qwen36-27b-aeon-colocate` |
+| `poolside/Laguna-S-2.1-NVFP4` | H+W | 92.9 | `laguna-s-2.1-nvfp4-tp1`, `laguna-s-2.1-nvfp4-tp2` (worker copy over CX7 2026-12-10: 61 files match the head by path and size; pinned on the worker) |
+| `AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-NVFP4` | H+W | 25.8 | `qwen36-27b-aeon-ultimate-nvfp4`, `qwen36-27b-aeon-colocate` |
 | `orcarouter/Qwen3.8-27B-Uncensored-NVFP4` | H | 23.0 | `qwen3.8-27b-uncensored-nvfp4-tp1` |
 | `nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB` | H | 22.4 | `nemotron-3.5-bolt-74b-a9b-24gb-tp1` (develop; VERIFIED 2026-11-26 on gb10-solo) |
 | `orcarouter/Nex-N2.5-mini-Uncensored-NVFP4` | H | 22.3 | `nex-n2.5-mini-uncensored-nvfp4-tp1` (UNFIT 2026-10-16, garbage output) |
@@ -70,7 +70,7 @@ Legend: **H** = complete on head, **W** = complete on worker.
 | `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4` | H W | 18.0 | `nemotron-3-nano-30b-nvfp4-tp1` |
 | `nvidia/diffusiongemma-26B-A4B-it-NVFP4` | H | 17.5 | `diffusiongemma-26b-a4b-nvfp4` |
 | `AEON-7/Gemma-4-26B-A4B-it-Uncensored-NVFP4` | H | 15.3 | `gemma4-26b-aeon-vllm`, `gemma4-26b-stock-vllm` |
-| `AEON-7/Gemma-4-12B-it-AEON-Abliterated-K4-NVFP4-FP8` | H | 8.7 | `gemma4-12b-k4-nvfp4-fp8` |
+| `AEON-7/Gemma-4-12B-it-AEON-Abliterated-K4-NVFP4-FP8` | H+W | 8.7 | `gemma4-12b-k4-nvfp4-fp8` |
 | `Qwen/Qwen3-Embedding-4B` | H W | 7.5 | `qwen3-embedding-4b-tp1` |
 | `Qwen/Qwen3-Reranker-4B` | H W | 7.5 | `qwen3-reranker-4b-tp1` |
 
@@ -101,7 +101,7 @@ containers run `HF_HUB_OFFLINE=1`.
 
 | Artifact | Nodes | GiB | Used by |
 |---|---|---|---|
-| `z-lab/Qwen3.6-27B-DFlash` | H | 3.2 | `qwen36-27b-aeon-ultimate-nvfp4` |
+| `z-lab/Qwen3.6-27B-DFlash` | H+W | 3.2 | `qwen36-27b-aeon-ultimate-nvfp4` |
 | `z-lab/gemma-4-31B-it-DFlash` | H | 2.9 | `gemma4-31b-deckard-heretic-nvfp4` |
 | `RadixArk/Inkling-Small-DSpark-Preview` | H | 1.7 | `inkling-small-nvfp4-tp2-sglang` |
 | `nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr` | H | 0.9 | none at present (the Bolt recipe dropped DFlash 2026-11-26: no image has both LiLiCorr and IQ2_XXS) |

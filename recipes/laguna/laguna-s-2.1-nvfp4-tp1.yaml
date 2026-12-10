@@ -1,3 +1,5 @@
+# >>> CONTEXT EXCEPTION (user-approved 2026-12-10): 131072 is below the native 1,048,576 because one
+# >>>   node cannot hold more. For full native context use laguna-s-2.1-nvfp4-tp2.yaml (both nodes, 1M).
 # >>> VERIFIED 2026-09-27 (fleet pass 5) — source: https://github.com/MiaAI-Lab/Laguna-S-2.1-DGX-Spark-RTX-6000-PRO
 # >>> Measured on this cluster: 16.9 tok/s c=1 (16.5 at 8k, 15.0 at 32k depth), 46.5 aggregate
 # >>> 8-way at depth 0; loads 92.9 GiB in 605 s; KV 0.18M tokens at 131k ctx (1.34x).

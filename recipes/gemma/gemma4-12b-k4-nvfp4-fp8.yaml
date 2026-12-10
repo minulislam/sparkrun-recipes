@@ -1,3 +1,6 @@
+# >>> BENCHMARKED 2026-12-10 on gb10-solo at 262144 with fp8 KV: 21.6 tok/s c=1, 161.3 aggregate 8-way,
+# >>>   prefill 4,327 tok/s; passkey PASS at 249,719 tokens (468 s), engine alive; 42 GiB host free.
+# >>>   Old 131k bf16 on the same harness: 21.2 / 152.8 (benchmarks/NATIVE-CONTEXT-AB-2026-12-10.md).
 # >>> NATIVE CONTEXT 2026-12-09 (lints only, not launched): 131072 -> 262144 native. bf16 KV cannot hold it (~87 GiB); KV now fp8, pinned 53 GiB
 # >>>   (192 KiB/token padded estimate), util 0.70 -> 0.60. fp8 KV on this image is untested.
 # >>> VERIFIED LAUNCH (host + cluster facts re-verified live 2026-07-08 on head gb10-spark):
@@ -52,7 +55,7 @@ metadata:
   modalities: {input: [text, image], output: [text]}
   best_for: [chat, vision]
   traits: [uncensored, efficient]
-  status: lints
+  status: benchmarked
   description: >-
     Gemma 4 12B dense, NVFP4 (MLP) + FP8 (attention), uncensored (K4 biprojection).
     Smallest + fastest pick. Single DGX Spark.
