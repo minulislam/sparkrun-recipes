@@ -18,6 +18,7 @@ publishes is named `spark-forge`. The name mismatch is deliberate.
 | `INDEX.md` | Every recipe with its status and measured numbers. Do not renumber rows |
 | `HISTORY.md` | Dated record of all work, the user's standing rules, and open items. Append to it after each block of work |
 | `IMAGE-POLICY.md` | Which container image to choose and how to pin it |
+| `NAMING.md` | How to name a recipe and its served model, and which current names do not follow it yet |
 | `.claude/skills/verify/SKILL.md` | How to launch a recipe and prove it serves |
 
 The live cluster is the source of truth. Docs record what was measured on a
