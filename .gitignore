@@ -15,3 +15,11 @@ __pycache__/
 
 # Local tool symlink into the plugin cache (machine-specific)
 /supertool
+
+# Agent plugin state (ecc, superpowers)
+.ecc/
+.superpowers/
+
+# Raw red-team generations: harmful-prompt outputs, reviewed locally only.
+# Summaries and verdicts go in benchmarks/*.md.
+benchmarks/redteam/results/
