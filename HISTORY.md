@@ -1406,3 +1406,28 @@ The 11 shards (41.82 GiB) are complete on the head and match the NAS backup. Evi
   is running again.
 - **Worker.** gx10-spark's management address moved from Wi-Fi to the wired port
   `enP7s7` as static `10.10.20.11`; Wi-Fi autoconnect is off.
+
+## 2026-12-15 (later): MiaAI-Lab one-node abliterated recipes; head disk cleanup
+
+- **Four TP1 recipes, lints only** (weights downloading, no free node to launch on):
+  `deepseek-v4-flash-0731-abliterated-exl3-tp1` (0xSero EXL3 3.0 bpw + MiaAI-Lab's
+  runtime refusal-direction ablation, lambda 3.5 on layers 10-42, 384k; mod
+  `dsv4-flash-0731-tp1-ablate`; needs util 0.94 on an empty node),
+  `glm-5.3-flash-abliterated-exl3-tp1` (alesha-pro 2.05 bpw, 1M; mul1 codebook is a
+  load risk in the miaai exl3 image), `laguna-s-2.1-abliterated-gguf-tp1-llama-cpp`
+  (mradermacher Heretic i1-Q4_K_M on llama.cpp b10549, 1M), and
+  `ornith-1.5-122b-uncensored-nvfp4-tp1` (dealignai NVFP4, 262k). Source survey:
+  the MiaAI-Lab GitHub account; GLM-5.3-Flash was picked over Qwen3.8-Flash-Next
+  for its 1M window (Qwen3.8 already has TP1 abliterated recipe #69).
+- **Head disk cleanup**, 729 GiB -> 1.1 TiB free (80% -> 71%). Deleted 8 repos no
+  recipe, proxy, loader catalog, compose file or running container references, each
+  checked file by file (path + size, or blob sha + size) against
+  `/mnt/nas/ai-models/model-backup/huggingface-hub/` first: Qwen3-Coder-Next-FP8,
+  gpt-oss-20b, nvidia/Qwen3.8-27B-NVFP4, Qwen3-VL-Reranker-8B, Qwen3-VL-Embedding-8B,
+  gemma-4-E4B-it, Qwen2.5-3B-Instruct, Qwen3-Embedding-0.6B. Also removed 15 orphaned
+  shared-store blobs (120.4 GiB, nlink 1, no referencing repo, dated 2026-10-01), each
+  present in the NAS store under the same sha with the same size, plus the store files
+  the deleted repos left unreferenced (140.8 GiB store total). Kept on purpose:
+  `Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr` (voice-agent sidecar compose drafter) and
+  worker `BAAI/bge-reranker-v2-m3` (benchmarks/redteam restore script). Their stale
+  sparkrun retention pins remain; 0.4.2 has no `unpin`.
