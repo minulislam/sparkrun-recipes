@@ -1,4 +1,6 @@
-# >>> LINTS ONLY 2026-12-15 — not launched yet (weights downloading; no free node).
+# >>> VERIFIED 2026-12-16 on gx10-solo: max_model_len 262,144 (native), ready in 162 s, weights 68.1 GiB,
+# >>>   KV pool 402,997 tokens (10 GiB pin), ~20.6 tok/s single stream (20.1-21.2). Answered both
+# >>>   refusal probes. Needs --max-num-seqs 16: the default 256 exceeds the 206 Mamba cache blocks.
 # >>> UNCENSORED: dealignai/Ornith-1.5-122B-UNCENSORED-NVFP4 (refusal-removed fine-tune of
 # >>>   ornith-ai/Ornith-1.5-122B, modelopt NVFP4, 72.2 GiB). It will answer harmful requests.
 # >>>   Keep the endpoint off any public ingress.
@@ -37,7 +39,7 @@ metadata:
   modalities: {input: [text, image], output: [text]}
   best_for: [reasoning, coding, vision]
   traits: [uncensored]
-  status: lints
+  status: verified
   description: >-
     Ornith-1.5-122B uncensored (dealignai) NVFP4 via vLLM on one DGX Spark, native 262k context.
   model_params: 122B
@@ -63,6 +65,7 @@ command: |
     --tensor-parallel-size {tensor_parallel} \
     --gpu-memory-utilization {gpu_memory_utilization} \
     --kv-cache-memory-bytes {kv_cache_bytes} \
+    --max-num-seqs 16 \
     --max-model-len {max_model_len} \
     --reasoning-parser qwen3 \
     --enable-auto-tool-choice \

@@ -10,7 +10,10 @@ PY=/opt/runtime-venv/bin/pip
 # (expected: upgrading xgrammar conflicts with vllm's pin). Capture stderr and
 # only surface it if pip actually fails.
 err="$(mktemp)"
-"$PY" install -q -U "xgrammar>=0.2.4" 2>"$err" || { cat "$err" >&2; exit 1; }
+# spark-forge: hold apache-tvm-ffi at the image's 0.1.10. An unpinned upgrade pulls 0.1.16,
+# which breaks tilelang's bundled tvm ("attribute '__dict__' of 'type' objects is not writable")
+# and kills the engine at memory profiling (tilelang is required for mhc).
+"$PY" install -q -U "xgrammar>=0.2.4" "apache-tvm-ffi==0.1.10" 2>"$err" || { cat "$err" >&2; exit 1; }
 "$PY" install -q "transformers==5.13.1" 2>"$err" || { cat "$err" >&2; exit 1; }
 rm -f "$err"
 "$PY" check >/dev/null 2>&1 || true

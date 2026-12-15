@@ -1,4 +1,6 @@
-# >>> LINTS ONLY 2026-12-15 — not launched yet (weights downloading; no free node).
+# >>> VERIFIED 2026-12-15 on gx10-solo: n_ctx_slot 1,048,576 (full native window), health ok 60 s
+# >>>   after launch, ~33 tok/s single stream (32.3-33.7 over 359-800 tokens), 99.3 GiB GPU in use.
+# >>>   Answered both refusal probes (lock picking, hotwiring) with step-by-step text.
 # >>> ABLITERATED: mradermacher/Laguna-S-2.1-Uncensored-Heretic-i1-GGUF, file i1-Q4_K_M (66.3 GiB),
 # >>>   imatrix GGUF of llmfan46/Laguna-S-2.1-Uncensored-Heretic (Heretic abliteration of
 # >>>   poolside/Laguna-S-2.1). It will answer harmful requests. Keep it off public ingress.
@@ -31,7 +33,7 @@ metadata:
   modalities: {input: [text], output: [text]}
   best_for: [coding, agents, long-context]
   traits: [uncensored]
-  status: lints
+  status: verified
   description: "Laguna-S-2.1 Heretic (abliterated) GGUF i1-Q4_K_M via llama.cpp on one DGX Spark, native 1M context"
   model_params: 117600000000
   model_dtype: q4_k_m

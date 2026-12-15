@@ -1,4 +1,7 @@
-# >>> LINTS ONLY 2026-12-15 — not launched yet (weights downloading; no free node).
+# >>> UNFIT 2026-12-15 on gx10-solo: the miaai-lab exl3 image rejects this quant at config time
+# >>>   ("this overlay only implements codebook=mcg; got 'mul1'"). Checked 14 GLM-5.3-Flash EXL3 repos
+# >>>   on 2026-12-15: every abliterated build under ~92 GiB is mul1; the smallest mcg one that is
+# >>>   refusal-edited is Mia-AiLab DERISKED-Cyber 2.33 bpw at 100.8 GiB. Kept for the record; do not launch.
 # >>> ABLITERATED: alesha-pro/GLM-5.3-Flash-abliterated-exl3-2.05bpw (EXL3 2.05 bpw quant of an
 # >>>   abliterated GLM-5.3-Flash, 79.4 GiB). It will answer harmful requests. Keep the endpoint
 # >>>   off any public ingress.
@@ -42,7 +45,7 @@ metadata:
   modalities: {input: [text, image, video], output: [text]}
   best_for: [long-context, vision, reasoning]
   traits: [uncensored]
-  status: lints
+  status: unfit
   description: "GLM-5.3 Flash abliterated EXL3 2.05bpw on one DGX Spark, native 1M context"
   model_params: 92000000000
   model_dtype: exl3
