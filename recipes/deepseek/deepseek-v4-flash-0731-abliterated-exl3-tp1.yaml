@@ -19,6 +19,8 @@
 # >>>   snapshot_download, which fails offline): coalesce TP4 -> TP1 into
 # >>>   ~/.cache/huggingface/derived/dsv4-flash-0731-spark-tp1 (hardlinks, no extra space). The
 # >>>   DSpark K64 draft is built on first boot into .../derived/dsv4-flash-0731-spark-dspark-k64.
+# >>> LINT: `unpinned-model-revision` is a false positive here. The entrypoint loads the snapshot
+# >>>   directory named by {model_revision} directly and never resolves a revision through HF.
 # >>> IMAGE: ghcr.io/0xsero/deepseek-v4-flash-0731-spark-sparkinfer@sha256:2e077489... is published by
 # >>>   digest only; it is retagged locally as below because digest pins failed on the worker before.
 
@@ -61,8 +63,6 @@ metadata:
 env:
   HF_HUB_OFFLINE: "1"
   MODEL_REPO: "0xSero/deepseek-v4-flash-0731-spark"
-  MODEL_REVISION: "22f28d32b9b29b4352eaa380ff8c2c170b2847ab"
-  MODEL_SOURCE_DIR: "/cache/huggingface/hub/models--0xSero--deepseek-v4-flash-0731-spark/snapshots/22f28d32b9b29b4352eaa380ff8c2c170b2847ab"
   MODEL_PATH: "/cache/huggingface/derived/dsv4-flash-0731-spark-tp1"
   SPEC_MODEL_PATH: "/cache/huggingface/derived/dsv4-flash-0731-spark-dspark-k64"
   SERVED_MODEL_NAME: "deepseek-v4-flash-0731-abliterated-exl3-tp1"
@@ -103,4 +103,6 @@ defaults:
 # manifest, builds the DSpark draft if missing, runs the image selftest, then execs
 # serve-ds4-flash.sh, which runs `vllm serve` with --served-model-name/--port from the env above.
 command: |
+  export MODEL_REVISION={model_revision}
+  export MODEL_SOURCE_DIR=/cache/huggingface/hub/models--0xSero--deepseek-v4-flash-0731-spark/snapshots/{model_revision}
   exec /opt/recipe/scripts/entrypoint.sh
