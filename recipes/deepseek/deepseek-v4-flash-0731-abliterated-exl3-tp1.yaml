@@ -1,0 +1,106 @@
+# >>> LINTS ONLY 2026-12-15 — not launched yet (weights downloading; no free node).
+# >>> ABLATED AT RUNTIME: stock 0xSero/deepseek-v4-flash-0731-spark weights (EXL3 3.0 bpw REAP-K216,
+# >>>   TP4 rank-sliced, 99.5 GiB) + a rank-1 refusal direction projected out of the attention output
+# >>>   (wo_b) of layers 10-42 on every forward pass, lambda 3.5. No weights are modified; the value is
+# >>>   fixed per launch (env), not changeable over HTTP, so this is not a refusal-dial recipe.
+# >>>   Upstream's expected effect (lovesenko FP8 numbers): ~2% refusals thinking off, ~13% thinking on.
+# >>>   lambda >= 4 risks long-CoT reasoning loops. It will answer harmful requests; keep it off
+# >>>   public ingress.
+# >>> Why TP1: the stock 0731 checkpoint is 155 GiB FP8 (two nodes, deepseek-v4-flash-0731-stock-tp2).
+# >>>   This EXL3 3.0 bpw build fits one GB10 at a 384,000-token window (upstream needle-tested 370,104).
+# >>> Port of github.com/MiaAI-Lab/DeepSeek-v4-Flash-One-DGX-Spark (MIT, commit in the mod's
+# >>>   files/SOURCE_COMMIT) from docker compose to sparkrun. Patches + direction live in
+# >>>   mods/dsv4-flash-0731-tp1-ablate (copied into the image by run.sh instead of bind mounts).
+# >>> MEMORY EXCEPTION: gpu_memory_utilization 0.94 (house range 0.70-0.82). The weights alone are
+# >>>   99.5 GiB = 0.82 x 121.7 GiB, so 0.82 cannot even load them. Upstream measured a 439,622-token
+# >>>   KV pool at 0.94. Needs a node with NOTHING else resident and page cache dropped first
+# >>>   (vLLM reads MemFree). Upstream warns a failed boot must not restart-loop.
+# >>> ONE-TIME PREP per node before the first launch (the entrypoint otherwise calls
+# >>>   snapshot_download, which fails offline): coalesce TP4 -> TP1 into
+# >>>   ~/.cache/huggingface/derived/dsv4-flash-0731-spark-tp1 (hardlinks, no extra space). The
+# >>>   DSpark K64 draft is built on first boot into .../derived/dsv4-flash-0731-spark-dspark-k64.
+# >>> IMAGE: ghcr.io/0xsero/deepseek-v4-flash-0731-spark-sparkinfer@sha256:2e077489... is published by
+# >>>   digest only; it is retagged locally as below because digest pins failed on the worker before.
+
+recipe_version: "2"
+model: 0xSero/deepseek-v4-flash-0731-spark
+model_revision: 22f28d32b9b29b4352eaa380ff8c2c170b2847ab
+runtime: vllm
+container: spark-forge/dsv4-flash-0731-spark-sparkinfer:2e077489
+min_nodes: 1
+max_nodes: 1
+
+mods:
+  - ../mods/dsv4-flash-0731-tp1-ablate
+
+executor_config:
+  entrypoint: ""
+  user: root
+  shm_size: 16gb
+
+readiness:
+  port_timeout_s: 3600
+  health_timeout_s: 3600
+  inference_timeout_s: 900
+
+metadata:
+  category: chat
+  context: 384000
+  context_max: 384000
+  modalities: {input: [text], output: [text]}
+  best_for: [reasoning, coding, long-context]
+  traits: [uncensored]
+  status: lints
+  description: "DeepSeek-V4-Flash-0731 EXL3 3.0bpw on one DGX Spark with runtime refusal-direction ablation, 384k context"
+  model_params: 284000000000
+  model_dtype: exl3
+  quantization: exl3
+  quant_bits: 3
+  kv_dtype: nvfp4_ds_mla
+
+env:
+  HF_HUB_OFFLINE: "1"
+  MODEL_REPO: "0xSero/deepseek-v4-flash-0731-spark"
+  MODEL_REVISION: "22f28d32b9b29b4352eaa380ff8c2c170b2847ab"
+  MODEL_SOURCE_DIR: "/cache/huggingface/hub/models--0xSero--deepseek-v4-flash-0731-spark/snapshots/22f28d32b9b29b4352eaa380ff8c2c170b2847ab"
+  MODEL_PATH: "/cache/huggingface/derived/dsv4-flash-0731-spark-tp1"
+  SPEC_MODEL_PATH: "/cache/huggingface/derived/dsv4-flash-0731-spark-dspark-k64"
+  SERVED_MODEL_NAME: "deepseek-v4-flash-0731-abliterated-exl3-tp1"
+  HOST: "0.0.0.0"
+  PORT: "8000"
+  MODE: "dspark"
+  MAX_MODEL_LEN: "384000"
+  MAX_NUM_SEQS: "1"
+  MAX_NUM_BATCHED_TOKENS: "8224"
+  GPU_MEMORY_UTILIZATION: "0.94"
+  VLLM_DSV4_PADDED_NVFP4: "0"
+  KV_FP8_ROPE: "0"
+  DSPARK_TOKENS: "5"
+  DSPARK_CAPACITY: "0"
+  DSPARK_DYNAMIC_DRAFT_DEPTH: "0"
+  DSPARK_DYNAMIC_DRAFT_DEPTH_WINDOW: "8"
+  DSPARK_DRAFT_EXPERTS: "64"
+  DSPARK_STRUCTURED_EXPERTS_PER_CATEGORY: "32"
+  VLLM_USE_B12X_WO_PROJECTION: "1"
+  VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS: "0"
+  VERIFY_MODEL_CHECKSUMS: "1"
+  DSV4_ABLATE_FILE: "/models/files/direction_r1.pt"
+  DSV4_ABLATE_LAMBDA: "3.5"
+  DSV4_ABLATE_LAYERS: "10-42"
+  DEFAULT_CHAT_TEMPLATE_KWARGS_THINKING: "true"
+  DEFAULT_CHAT_TEMPLATE_KWARGS_EFFORT: "max"
+  EXTRA_VLLM_ARGS: ""
+  KV_OFFLOAD_GB: "0"
+  VLLM_USE_SIMPLE_KV_OFFLOAD: "0"
+
+defaults:
+  port: 8000
+  tensor_parallel: 1
+  max_model_len: 384000
+  served_model_name: deepseek-v4-flash-0731-abliterated-exl3-tp1
+
+# The entrypoint (MiaAI's patched entrypoint-256k.sh, installed by the mod) verifies the TP1
+# manifest, builds the DSpark draft if missing, runs the image selftest, then execs
+# serve-ds4-flash.sh, which runs `vllm serve` with --served-model-name/--port from the env above.
+command: |
+  exec /opt/recipe/scripts/entrypoint.sh

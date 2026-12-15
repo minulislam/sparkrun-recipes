@@ -1,0 +1,64 @@
+# >>> LINTS ONLY 2026-12-15 — not launched yet (weights downloading; no free node).
+# >>> ABLITERATED: mradermacher/Laguna-S-2.1-Uncensored-Heretic-i1-GGUF, file i1-Q4_K_M (66.3 GiB),
+# >>>   imatrix GGUF of llmfan46/Laguna-S-2.1-Uncensored-Heretic (Heretic abliteration of
+# >>>   poolside/Laguna-S-2.1). It will answer harmful requests. Keep it off public ingress.
+# >>> Why llama.cpp: no NVFP4/FP8 abliterated Laguna fits one node (Heretic-FP8 is 122 GiB), and the
+# >>>   only vLLM EXL3 image here (miaai-lab glm exl3) supports EXL3 for GLM-5.3 experts only.
+# >>>   llama.cpp has native Laguna support since 2026-07-22 (ggml-org/llama.cpp #25165); image
+# >>>   b10549 is from 2026-08-21.
+# >>> Why TP1: the stock NVFP4 TP1 sibling (laguna-s-2.1-stock-nvfp4-tp1) is capped at 131072 because
+# >>>   93 GiB of weights leave no KV room; native 1M needs TP2 there. At Q4_K_M + q8_0 KV:
+# >>>   bf16 KV is ~49 KiB/token (vLLM: 12.35 GiB at 262144), q8_0 ~26 KiB -> ~26 GiB at 1,048,576,
+# >>>   plus 66.3 GiB weights = ~92 GiB. Needs a co-tenant-free node.
+
+recipe_version: "2"
+model: mradermacher/Laguna-S-2.1-Uncensored-Heretic-i1-GGUF:i1-Q4_K_M
+model_revision: 4713bd9a4ef1934b8b8b8725782c8008e0224daf
+runtime: llama-cpp
+container: ghcr.io/spark-arena/dgx-llama-cpp:b10549-cu131
+min_nodes: 1
+max_nodes: 1
+
+readiness:
+  port_timeout_s: 2400
+  health_timeout_s: 2400
+  inference_timeout_s: 600
+
+metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, agents, long-context]
+  traits: [uncensored]
+  status: lints
+  description: "Laguna-S-2.1 Heretic (abliterated) GGUF i1-Q4_K_M via llama.cpp on one DGX Spark, native 1M context"
+  model_params: 117600000000
+  model_dtype: q4_k_m
+  quantization: gguf
+  quant_bits: 4
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 1
+  n_gpu_layers: 999
+  max_model_len: 1048576
+  parallel: 1
+  served_model_name: laguna-s-2.1-abliterated-gguf-tp1-llama-cpp
+
+command: |
+  llama-server \
+      -hf {model} \
+      -a {served_model_name} \
+      --host {host} \
+      --port {port} \
+      --n-gpu-layers {n_gpu_layers} \
+      --ctx-size {max_model_len} \
+      --parallel {parallel} \
+      --cache-type-k q8_0 \
+      --cache-type-v q8_0 \
+      --flash-attn on \
+      --jinja \
+      --no-webui \
+      --no-mmap
