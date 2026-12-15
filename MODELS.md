@@ -46,31 +46,32 @@ Legend: **H** = complete on head, **W** = complete on worker.
 
 | Model | Nodes | GiB | Recipes |
 |---|---|---|---|
-| `thinkingmachines/Inkling-Small-NVFP4` | H W | 159.0 | `inkling-small-nvfp4-tp2-sglang` (drafter `RadixArk/Inkling-Small-DSpark-Preview` is head-only) |
-| `deepseek-ai/DeepSeek-V4-Flash-0731` | H W | 155.4 | `deepseek-v4-flash-0731-tp2`, `deepseek-v4-flash-0731-refusal-dial-tp2` |
+| `thinkingmachines/Inkling-Small-NVFP4` | H W | 159.0 | `inkling-small-stock-nvfp4-tp2-sglang` (drafter `RadixArk/Inkling-Small-DSpark-Preview` is head-only) |
+| `deepseek-ai/DeepSeek-V4-Flash-0731` | H W | 155.4 | `deepseek-v4-flash-0731-stock-tp2`, `deepseek-v4-flash-0731-refusal-dial-tp2` |
 | `dealignai/Qwen3.8-Flash-Next-ABLITERATED-NVFP4` | H W | 125.9 | `qwen3.8-flash-next-abliterated-nvfp4-tp2` |
 
 ### Single-node recipes (24)
 
 | Model | Nodes | GiB | Recipes |
 |---|---|---|---|
-| `DevelopingDad/Qwen3.8-Flash-Next-FP4-Local-Abliterated` | W | 95.2 | `qwen3.8-flash-next-fp4-abliterated-tp1` (downloaded 2026-11-18, rev fe8c47f) |
-| `poolside/Laguna-S-2.1-NVFP4` | H+W | 92.9 | `laguna-s-2.1-nvfp4-tp1`, `laguna-s-2.1-nvfp4-tp2` (worker copy over CX7 2026-12-10: 61 files match the head by path and size; pinned on the worker) |
-| `AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-NVFP4` | H+W | 25.8 | `qwen36-27b-aeon-ultimate-nvfp4`, `qwen36-27b-aeon-colocate` |
+| `DevelopingDad/Qwen3.8-Flash-Next-FP4-Local-Abliterated` | W | 95.2 | `qwen3.8-flash-next-abliterated-fp4-tp1` (downloaded 2026-11-18, rev fe8c47f) |
+| `jnjn/Qwen4-35B-A3B-Spark-UC-NVFP4` | H | 41.8 | `qwen4-35b-a3b-uncensored-nvfp4-tp1` (v0.2 rev `7eab17d`; VERIFIED 2026-12-11; 11/11 shards also on NAS) |
+| `poolside/Laguna-S-2.1-NVFP4` | H+W | 92.9 | `laguna-s-2.1-stock-nvfp4-tp1`, `laguna-s-2.1-stock-nvfp4-tp2` (worker copy over CX7 2026-12-10: 61 files match the head by path and size; pinned on the worker) |
+| `AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-NVFP4` | H+W | 25.8 | `qwen3.6-27b-aeon-ultimate-uncensored-nvfp4-tp1`, `qwen3.6-27b-aeon-ultimate-uncensored-colocate-nvfp4-tp1` |
 | `orcarouter/Qwen3.8-27B-Uncensored-NVFP4` | H | 23.0 | `qwen3.8-27b-uncensored-nvfp4-tp1` |
-| `nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB` | H | 22.4 | `nemotron-3.5-bolt-74b-a9b-24gb-tp1` (develop; VERIFIED 2026-11-26 on gb10-solo) |
+| `nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB` | H | 22.4 | `nemotron-3.5-bolt-74b-a9b-stock-24gb-tp1` (develop; VERIFIED 2026-11-26 on gb10-solo) |
 | `orcarouter/Nex-N2.5-mini-Uncensored-NVFP4` | H | 22.3 | `nex-n2.5-mini-uncensored-nvfp4-tp1` (UNFIT 2026-10-16, garbage output) |
-| `AEON-7/Qwen3.6-35B-A3B-heretic-NVFP4` | H W | 21.8 | `qwen36-35b-a3b-heretic-nvfp4`, `qwen36-35b-a3b-heretic-nvfp4-batch` |
-| `nvidia/Qwen3.6-35B-A3B-NVFP4` | H W | 21.8 | `qwen3.6-35b-a3b-nvfp4-tp1`, `qwen3.6-35b-a3b-nvfp4-unofficial-tp1` (repointed here on develop, 2026-11-17) |
-| `unsloth/Qwen3.8-27B-NVFP4` | H W | 21.8 | `qwen3.8-27b-nvfp4-tp1`, `qwen38-27b-nvfp4-refusal-dial` (directions repo head-only) |
-| `AEON-7/Nemotron-3-Nano-Omni-AEON-Ultimate-Uncensored-NVFP4` | H | 20.4 | `nemotron3-nano-omni-aeon-nvfp4` |
-| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4` | H | 20.1 | `nemotron-3.5-lightning-30b-a3b-nvfp4-tp1-sglang` (never launched) |
-| `AEON-7/Gemma-4-31B-it-DECKARD-HERETIC-Uncensored-NVFP4` | H | 19.0 | `gemma4-31b-deckard-heretic-nvfp4` |
-| `cyankiwi/GLM-4.7-Flash-AWQ-4bit` | H | 18.8 | `glm-4.7-flash-awq-tp1` |
-| `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4` | H W | 18.0 | `nemotron-3-nano-30b-nvfp4-tp1` |
-| `nvidia/diffusiongemma-26B-A4B-it-NVFP4` | H | 17.5 | `diffusiongemma-26b-a4b-nvfp4` |
-| `AEON-7/Gemma-4-26B-A4B-it-Uncensored-NVFP4` | H | 15.3 | `gemma4-26b-aeon-vllm`, `gemma4-26b-stock-vllm` |
-| `AEON-7/Gemma-4-12B-it-AEON-Abliterated-K4-NVFP4-FP8` | H+W | 8.7 | `gemma4-12b-k4-nvfp4-fp8` |
+| `AEON-7/Qwen3.6-35B-A3B-heretic-NVFP4` | H W | 21.8 | `qwen3.6-35b-a3b-abliterated-nvfp4-tp1`, `qwen3.6-35b-a3b-abliterated-batch-nvfp4-tp1` |
+| `nvidia/Qwen3.6-35B-A3B-NVFP4` | H W | 21.8 | `qwen3.6-35b-a3b-stock-nvfp4-tp1`, `qwen3.6-35b-a3b-stock-nvfp4-b12x-tp1` (repointed here on develop, 2026-11-17) |
+| `unsloth/Qwen3.8-27B-NVFP4` | H W | 21.8 | `qwen3.8-27b-stock-nvfp4-tp1`, `qwen3.8-27b-instruct-refusal-dial-nvfp4-tp1` (directions repo head-only) |
+| `AEON-7/Nemotron-3-Nano-Omni-AEON-Ultimate-Uncensored-NVFP4` | H | 20.4 | `nemotron-3-nano-omni-aeon-ultimate-uncensored-nvfp4-tp1` |
+| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4` | H | 20.1 | `nemotron-3.5-lightning-30b-a3b-stock-nvfp4-tp1-sglang` (never launched) |
+| `AEON-7/Gemma-4-31B-it-DECKARD-HERETIC-Uncensored-NVFP4` | H | 19.0 | `gemma-4-31b-deckard-abliterated-nvfp4-tp1` |
+| `cyankiwi/GLM-4.7-Flash-AWQ-4bit` | H | 18.8 | `glm-4.7-flash-stock-awq-tp1` |
+| `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4` | H W | 18.0 | `nemotron-3-nano-30b-a3b-stock-nvfp4-tp1` |
+| `nvidia/diffusiongemma-26B-A4B-it-NVFP4` | H | 17.5 | `diffusiongemma-26b-a4b-stock-nvfp4-tp1` |
+| `AEON-7/Gemma-4-26B-A4B-it-Uncensored-NVFP4` | H | 15.3 | `gemma-4-26b-a4b-uncensored-nvfp4-dflash-tp1`, `gemma-4-26b-a4b-uncensored-nvfp4-tp1` |
+| `AEON-7/Gemma-4-12B-it-AEON-Abliterated-K4-NVFP4-FP8` | H+W | 8.7 | `gemma-4-12b-aeon-abliterated-k4-nvfp4-fp8-tp1` |
 | `Qwen/Qwen3-Embedding-4B` | H W | 7.5 | `qwen3-embedding-4b-tp1` |
 | `Qwen/Qwen3-Reranker-4B` | H W | 7.5 | `qwen3-reranker-4b-tp1` |
 
@@ -81,17 +82,17 @@ marked **W**.
 
 | Model | Nodes | GiB | Recipes |
 |---|---|---|---|
-| `bullerwins/GLM-5.3-Flash-exl3-4bpw-ablit` | H W | 163.6 | `glm-5.3-flash-exl3-abliterated-tp2` (worker copy made 2026-11-25, 120/120 shards; ready for two-node) |
+| `bullerwins/GLM-5.3-Flash-exl3-4bpw-ablit` | H W | 163.6 | `glm-5.3-flash-abliterated-exl3-tp2` (worker copy made 2026-11-25, 120/120 shards; ready for two-node) |
 | `orcarouter/DeepSeek-V4-Flash-Vision-Uncensored` | H | 156.3 | `deepseek-v4-flash-vision-uncensored-tp2`, `-coder-tp2`, `-ep2` (ep2 UNFIT) |
-| `nvidia/MiniMax-M2.7-NVFP4` | H W | 130.3 | `minimax-m2.7-nvfp4-vllm-tp2` (worker copy 2026-12-05) |
-| `stepfun-ai/Step-3.7-Flash-NVFP4` | H | 120.4 | `step-3.7-flash-nvfp4-tp2-miaai` |
-| `local-inference-lab/Qwen3.8-Flash-Next-NVFP4` | H | 99.0 | `qwen3.8-flash-next-nvfp4-tp2`, `qwen3.8-flash-next-nvfp4-lil-tp1` |
-| `nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4` | H | 74.8 | `nemotron-3-super-120b-nvfp4-tp2` |
+| `nvidia/MiniMax-M2.7-NVFP4` | H W | 130.3 | `minimax-m2.7-stock-nvfp4-tp2` (worker copy 2026-12-05) |
+| `stepfun-ai/Step-3.7-Flash-NVFP4` | H | 120.4 | `step-3.7-flash-stock-nvfp4-tp2` |
+| `local-inference-lab/Qwen3.8-Flash-Next-NVFP4` | H | 99.0 | `qwen3.8-flash-next-stock-nvfp4-tp2`, `qwen3.8-flash-next-stock-nvfp4-tp1` |
+| `nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4` | H | 74.8 | `nemotron-3-super-120b-a12b-stock-nvfp4-tp2` |
 
 The worker has 1.9 TiB free, so all of these fit there (about 1.03 TiB in total).
 `local-inference-lab/Qwen3.8-Flash-Next-NVFP4` also documents a single-node profile
 (`tp: 1` override in the lil catalog: one sequence, 64K context, PLE offload);
-`qwen3.8-flash-next-nvfp4-lil-tp1` implements it (verified 2026-11-17 on gb10-solo).
+`qwen3.8-flash-next-stock-nvfp4-tp1` implements it (verified 2026-11-17 on gb10-solo).
 
 ## Auxiliary artifacts (drafters, ablation tensors)
 
@@ -101,13 +102,13 @@ containers run `HF_HUB_OFFLINE=1`.
 
 | Artifact | Nodes | GiB | Used by |
 |---|---|---|---|
-| `z-lab/Qwen3.6-27B-DFlash` | H+W | 3.2 | `qwen36-27b-aeon-ultimate-nvfp4` |
-| `z-lab/gemma-4-31B-it-DFlash` | H | 2.9 | `gemma4-31b-deckard-heretic-nvfp4` |
-| `RadixArk/Inkling-Small-DSpark-Preview` | H | 1.7 | `inkling-small-nvfp4-tp2-sglang` |
+| `z-lab/Qwen3.6-27B-DFlash` | H+W | 3.2 | `qwen3.6-27b-aeon-ultimate-uncensored-nvfp4-tp1` |
+| `z-lab/gemma-4-31B-it-DFlash` | H | 2.9 | `gemma-4-31b-deckard-abliterated-nvfp4-tp1` |
+| `RadixArk/Inkling-Small-DSpark-Preview` | H | 1.7 | `inkling-small-stock-nvfp4-tp2-sglang` |
 | `nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr` | H | 0.9 | none at present (the Bolt recipe dropped DFlash 2026-11-26: no image has both LiLiCorr and IQ2_XXS) |
-| `z-lab/gemma-4-26B-A4B-it-DFlash` | H | 0.8 | `gemma4-26b-aeon-vllm` |
-| `z-lab/Qwen3.6-35B-A3B-DFlash` | H W | 0.7 | `qwen36-35b-a3b-heretic-nvfp4` |
-| `pocharlies/qwen38-27b-uncensored-abliterated-refusal-directions` | H | 0.003 | `qwen38-27b-nvfp4-refusal-dial` |
+| `z-lab/gemma-4-26B-A4B-it-DFlash` | H | 0.8 | `gemma-4-26b-a4b-uncensored-nvfp4-dflash-tp1` |
+| `z-lab/Qwen3.6-35B-A3B-DFlash` | H W | 0.7 | `qwen3.6-35b-a3b-abliterated-nvfp4-tp1` |
+| `pocharlies/qwen38-27b-uncensored-abliterated-refusal-directions` | H | 0.003 | `qwen3.8-27b-instruct-refusal-dial-nvfp4-tp1` |
 
 The refusal-direction tensor is complete at 2.8 MB by design — it is a rank-1
 ablation, not a checkpoint.
@@ -132,26 +133,26 @@ as present.
 
 | Repo | State | Last change | Note |
 |---|---|---|---|
-| `nvidia/Qwen3.8-Flash-Next-FP4-Local` | config + index only | 2026-11-17 | Model of the new `qwen3.8-flash-next-fp4-b12x-tp1` (develop, not verified); download not started |
+| `nvidia/Qwen3.8-Flash-Next-FP4-Local` | config + index only | 2026-11-17 | Model of the new `qwen3.8-flash-next-stock-fp4-b12x-tp1` (develop, not verified); download not started |
 | `nvidia/magpie_tts_multilingual_357m` | empty snapshot | 2026-11-12 | TTS model; no recipe |
 | `Qwen/Qwen3-1.7B` | `config.json` only | 2026-11-10 | No recipe |
 
 ## Recipes whose checkpoint is not cached on either node (14 recipes)
 
-- **Deleted 2026-12-05, weights on the NAS only:** `glm-5.3-flash-abliterated-nvfp4-tp2`,
-  `glm-5.3-flash-abliterated-nvfp4kv-long-tp2` and `minimax-m2.7-nvfp4-atlas-ep2` (see below). Gateway bindings removed.
-- **Stub only:** `qwen3.8-flash-next-fp4-b12x-tp1` (`nvidia/Qwen3.8-Flash-Next-FP4-Local`, see above).
+- **Deleted 2026-12-05, weights on the NAS only:** `glm-5.3-flash-instruct-abliterated-nvfp4-tp2`,
+  `glm-5.3-flash-instruct-abliterated-long-nvfp4-tp2` and `minimax-m2.7-stock-nvfp4-ep2-atlas` (see below). Gateway bindings removed.
+- **Stub only:** `qwen3.8-flash-next-stock-fp4-b12x-tp1` (`nvidia/Qwen3.8-Flash-Next-FP4-Local`, see above).
 - **Deleted 2026-11-10** (only the FP8 was a complete checkpoint; the rest were stubs,
-  which were removed from the NAS too): `qwen3.8-27b-fp8-mtp-tp1` (`Qwen/Qwen3.8-27B-FP8`, 28.7 GiB, backup at
+  which were removed from the NAS too): `qwen3.8-27b-stock-fp8-mtp-tp1` (`Qwen/Qwen3.8-27B-FP8`, 28.7 GiB, backup at
   `/mnt/nas/ai-models/model-backup/huggingface-hub/models--Qwen--Qwen3.8-27B-FP8`),
-  `deepseek-v4-flash-nvfp4-atlas-ep2`, `hy3-295b-nvfp4-tp2`,
-  `ling-3.0-flash-int4-tp1-sglang`, `north-mini-code-1.0-nvfp4-tp1`,
-  `qwen3.8-27b-nvfp4-tp1-alt`, `qwen3.8-27b-nvfp4-tp1-sglang`.
-- **Never downloaded:** `leanstral-1.5-119b-a6b-tp2`, `gemma-4-26b-a4b-nvfp4-tp1`,
-  `gemma-4-31b-it-nvfp4-tp1`, `muse-glimmer-30b-nvfp4-tp1`,
-  `nemotron-labs-3-puzzle-75b-nvfp4-tp1`, `qwen3.6-27b-nvfp4-tp1`.
+  `deepseek-v4-flash-stock-nvfp4-ep2-atlas`, `hy3-stock-nvfp4-w4a16-tp2`,
+  `ling-3.0-flash-stock-int4-tp1-sglang`, `north-mini-code-1.0-stock-nvfp4-tp1`,
+  `qwen3.8-27b-stock-nvfp4-radix-tp1`, `qwen3.8-27b-stock-nvfp4-radix-tp1-sglang`.
+- **Never downloaded:** `leanstral-1.5-119b-a6b-stock-tp2`, `gemma-4-26b-a4b-stock-nvfp4-tp1`,
+  `gemma-4-31b-stock-nvfp4-tp1`, `muse-glimmer-30b-stock-nvfp4-tp1`,
+  `nemotron-labs-3-puzzle-75b-a9b-stock-nvfp4-tp1`, `qwen3.6-27b-stock-nvfp4-tp1`.
 
-The `qwen3.8-27b-fp8-mtp-tp1` binding was removed from the gateway when its weights
+The `qwen3.8-27b-stock-fp8-mtp-tp1` binding was removed from the gateway when its weights
 were deleted.
 
 ## Deleted on 2026-12-05 (user request: 1M-native models that cannot reach 1M here)
@@ -163,7 +164,7 @@ unreferenced on the head (200 GB, no symlink to them). Free space after: head 40
 worker 1.5 TiB.
 
 - `drowzeys/keys-GLM-5.3-Flash-NVFP4-ablit-l15-43-mtp-l45` and its `local/glm53-flash-ablit-topk2044`
-  copy (184.3 GiB, both nodes): tops out at 368k here; `glm-5.3-flash-exl3-abliterated-tp2`
+  copy (184.3 GiB, both nodes): tops out at 368k here; `glm-5.3-flash-abliterated-exl3-tp2`
   is the 1M GLM. Its drafter `incoai/GLM-5.3-Flash-DFlash2` (2.2 GiB, head) went with it.
 - `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark` (1.3 GiB, head): no recipe used it.
 - `lukealonso/MiniMax-M2.7-NVFP4` (135.5 GiB, head only): the Atlas EP2 route serves 12k context;
@@ -233,5 +234,5 @@ PY
 ```
 
 Then map models to recipes with `grep -l '^model: <repo>' recipes/*/*.yaml`. One recipe
-loads from a local path instead: `glm-5.3-flash-abliterated-nvfp4kv-long-tp2` sets
+loads from a local path instead: `glm-5.3-flash-instruct-abliterated-long-nvfp4-tp2` sets
 `model_path` to the `local/glm53-flash-ablit-topk2044` snapshot.

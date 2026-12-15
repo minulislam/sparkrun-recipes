@@ -91,7 +91,7 @@ defaults:
   # Operation not permitted", measured 2026-09-26). safetensors costs nothing here — 3 shards in
   # 10 s, 193 s total model load. -o load_format=b12x only works if an operator widens security_opt.
   load_format: safetensors
-  served_model_name: deepseek-v4-flash-vision-uncensored
+  served_model_name: deepseek-v4-flash-vision-uncensored-tp2
 
 command: |
   vllm serve {model} \

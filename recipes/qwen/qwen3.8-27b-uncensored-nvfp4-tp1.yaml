@@ -66,7 +66,7 @@ defaults:
   tool_call_parser: qwen3_coder
   reasoning_parser: qwen3
   mm_encoder_tp_mode: data
-  served_model_name: qwen3.8-27b-uncensored
+  served_model_name: qwen3.8-27b-uncensored-nvfp4-tp1
 
 command: |
   vllm serve {model} \

@@ -1,0 +1,73 @@
+# >>> MEMORY RESIZE 2026-12-09 (lints only, not launched): KV pinned to 22 GiB for 262144 tokens,
+# >>>   gpu_memory_utilization 0.9 -> 0.45, frees ~54.8 GiB on the node. If vLLM refuses to start
+# >>>   with any KV or cache-size error ("X GiB KV cache is needed", too few cache blocks for
+# >>>   max_num_seqs), raise kv_cache_bytes to X plus 10%, or double it.
+# >>> VERIFIED 2026-09-27 (fleet sweep) — source: https://github.com/MiaAI-Lab/Qwen3.8-27B-DGX-Spark-RTX-6000
+# >>> Measured on this cluster: 11.2 tok/s c=1 (11.1 at 8k, 10.6 at 32k depth) and 56.7 aggregate
+# >>> 8-way (48.4 at 8k, 32.6 at 32k) — the dense 27B baseline, and it does scale to 8-way.
+# >>> 21.2 GiB loaded in 128 s; KV 1.21M tokens; TTFR 1.18 s.
+# >>> Evidence: benchmarks/results_qwen38-27b-unsloth.json, mem_qwen38-27b-unsloth.txt,
+# >>> FLEET-2026-09-27.md. Note the results/mem files use the label "qwen38-27b-unsloth".
+# >>> Weights: unsloth/Qwen3.8-27B-NVFP4, 21.8 GiB complete on BOTH nodes. See MODELS.md.
+
+# =============================================================================
+# sparkrun recipe — Qwen3.8-27B NVFP4 via vLLM   [MiaAI-Lab]
+# SINGLE NODE (TP=1 / 1 GPU) on DGX Spark GB10.
+# -----------------------------------------------------------------------------
+# Model: unsloth/Qwen3.8-27B-NVFP4
+# Source: https://github.com/MiaAI-Lab/Qwen3.8-27B-DGX-Spark-RTX-6000
+# Container: vllm/vllm-openai:nightly-ddd6fbca148a867aad1fcab7ec72f582b9977db4  # pinned 2026-09-28 — commit tag of local build; head/worker had diverged under the floating tag
+# Runtime: vLLM | Context: 256k | Notes: RTX 6000 PRO variant
+# =============================================================================
+
+recipe_version: "2"
+model: unsloth/Qwen3.8-27B-NVFP4
+model_revision: f0b7c9e722f5565102fff8481c99e4d86ae099c7
+runtime: vllm
+container: vllm/vllm-openai:nightly-ddd6fbca148a867aad1fcab7ec72f582b9977db4  # pinned 2026-09-28 — commit tag of local build; head/worker had diverged under the floating tag
+
+# MEASURED 2026-09-27: this image bakes ENTRYPOINT ["vllm","serve"], so sparkrun's launcher is
+# appended to it as arguments and the container exits immediately — the benchmark run failed with
+# "Container image ... declares ENTRYPOINT". Blanking it restores sparkrun's run-then-exec model.
+executor_config:
+  entrypoint: ""
+min_nodes: 1
+max_nodes: 1
+
+metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning]
+  traits: []
+  status: lints
+  description: >-
+    Unsloth Qwen3.8-27B NVFP4 via vLLM nightly on single DGX Spark / RTX 6000 PRO.
+    256k context. Source-validated by MiaAI-Lab.
+  maintainer: MiaAI-Lab (https://github.com/MiaAI-Lab)
+  model_params: 27B
+  model_dtype: nvfp4
+  quantization: nvfp4
+  quant_bits: 4
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.45   # was 0.9; with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 23622320128   # 22 GiB. 2026-12-09 sized to hold one native 262144-token request (64.0 KiB/token, full-attn, computed (measured 33 KB/token))
+  max_model_len: 262144
+  served_model_name: qwen3.8-27b-stock-nvfp4-tp1
+
+command: |
+  vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --tensor-parallel-size {tensor_parallel} \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
+    --max-model-len {max_model_len} \
+    --trust-remote-code

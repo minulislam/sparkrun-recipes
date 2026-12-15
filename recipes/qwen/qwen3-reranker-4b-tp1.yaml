@@ -27,6 +27,7 @@ readiness:
   inference: false
 
 defaults:
+  served_model_name: qwen3-reranker-4b-tp1
   port: 8000
   host: 0.0.0.0
   tensor_parallel: 1
@@ -37,6 +38,7 @@ defaults:
 command: |
   vllm serve {model} \
     --revision {model_revision} \
+    --served-model-name {served_model_name} \
     --runner pooling \
     --gpu-memory-utilization {gpu_memory_utilization} \
     -tp {tensor_parallel} \

@@ -119,7 +119,7 @@ defaults:
   load_format: safetensors
   thinking: "false"
   reasoning_effort: low
-  served_model_name: deepseek-v4-coder
+  served_model_name: deepseek-v4-flash-vision-uncensored-coder-tp2
 
 command: |
   vllm serve {model} \

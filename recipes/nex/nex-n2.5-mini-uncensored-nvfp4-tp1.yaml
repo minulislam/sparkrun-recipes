@@ -13,7 +13,7 @@
 # >>> GATED (auto-approve): open the model page above while logged in to the HF account
 # >>>   whose token sparkrun uses and click "Agree and access repository" — until then
 # >>>   every download returns 403.
-# >>> Container and serve flags are mirrored from qwen3.6-35b-a3b-nvfp4-tp1.yaml (the base-model
+# >>> Container and serve flags are mirrored from qwen3.6-35b-a3b-stock-nvfp4-tp1.yaml (the base-model
 # >>> recipe in this repo, itself UNVERIFIED). NOTHING in this file has been run yet.
 # >>> Launch it, then replace this banner with your measured facts.
 # >>> Fit: 23.9 GB of weights on one GB10; sparkrun dry-run estimates 75 GB left for KV at 0.82.
@@ -60,7 +60,7 @@ defaults:
   gpu_memory_utilization: 0.33   # was 0.82; with a KV pin this only gates vLLM's startup free-memory check
   kv_cache_bytes: 7516192768   # 7 GiB. 2026-12-09 sized to hold one native 262144-token request (20.0 KiB/token, full-attn, computed (matches measured qwen3.6-35b))
   max_model_len: 262144
-  served_model_name: nex-n2.5-mini-uncensored
+  served_model_name: nex-n2.5-mini-uncensored-nvfp4-tp1
 
 command: |
   vllm serve {model} \
