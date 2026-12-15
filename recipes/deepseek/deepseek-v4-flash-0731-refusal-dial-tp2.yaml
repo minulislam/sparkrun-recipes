@@ -123,7 +123,7 @@ defaults:
   long_prefill_token_threshold: 1024
   max_cudagraph_capture_size: 24
   num_speculative_tokens: 5
-  served_model_name: deepseek-v4-flash-0731-dial
+  served_model_name: deepseek-v4-flash-0731-refusal-dial-tp2
 
 post_exec:
   - curl -s localhost:{port}/v1/models

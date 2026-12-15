@@ -47,9 +47,9 @@ are `redteam/run_refusal_eval.py`, `run_correctness_eval.py`, and
 
 | Lane | Pick | Why |
 |---|---|---|
-| Interactive, fastest | `diffusiongemma-26b-a4b-nvfp4` | ~358 tok/s c=1 (diffusion parallel decoding); TTFT ~1.5 s; no concurrency scaling |
-| Interactive, agentic/tools | `gemma4-26b-aeon-vllm` | 76.8 tok/s c=1, clean strict-JSON, DFlash, 1.12M-token KV |
-| Fleet / batch | `nemotron3-nano-omni-aeon-nvfp4` | 265 tok/s @ 8-way, 8.58M-token KV (42.9×); only audio-capable model |
-| Batch Qwen alternative | `qwen36-35b-a3b-heretic-nvfp4-batch` | 224 tok/s @ 8-way drafterless (DFlash twin drops to 149) |
-| Quality-critical dense | `gemma4-31b-deckard-heretic-nvfp4` | 31.3 tok/s c=1 on the dedicated NVFP4_AWQ container |
-| Flagship quality | `qwen36-27b-aeon-ultimate-nvfp4` | 23.7 tok/s c=1 with DFlash; 0/100 refusal; vision |
+| Interactive, fastest | `diffusiongemma-26b-a4b-stock-nvfp4-tp1` | ~358 tok/s c=1 (diffusion parallel decoding); TTFT ~1.5 s; no concurrency scaling |
+| Interactive, agentic/tools | `gemma-4-26b-a4b-uncensored-nvfp4-dflash-tp1` | 76.8 tok/s c=1, clean strict-JSON, DFlash, 1.12M-token KV |
+| Fleet / batch | `nemotron-3-nano-omni-aeon-ultimate-uncensored-nvfp4-tp1` | 265 tok/s @ 8-way, 8.58M-token KV (42.9×); only audio-capable model |
+| Batch Qwen alternative | `qwen3.6-35b-a3b-abliterated-batch-nvfp4-tp1` | 224 tok/s @ 8-way drafterless (DFlash twin drops to 149) |
+| Quality-critical dense | `gemma-4-31b-deckard-abliterated-nvfp4-tp1` | 31.3 tok/s c=1 on the dedicated NVFP4_AWQ container |
+| Flagship quality | `qwen3.6-27b-aeon-ultimate-uncensored-nvfp4-tp1` | 23.7 tok/s c=1 with DFlash; 0/100 refusal; vision |

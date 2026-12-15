@@ -1,0 +1,60 @@
+# >>> UNVERIFIED — source: https://github.com/MiaAI-Lab/Gemma-4-31B-IT-NVFP4-Recipe
+# >>> Please test and run --dry-run first, then update with your verified launch facts.
+
+# =============================================================================
+# sparkrun recipe — NVIDIA Gemma-4-31B-IT NVFP4   [MiaAI-Lab]
+# SINGLE NODE (TP=1 / 1 GPU) on DGX Spark GB10.
+# -----------------------------------------------------------------------------
+# Model: nvidia/Gemma-4-31B-IT-NVFP4
+# Source: https://github.com/MiaAI-Lab/Gemma-4-31B-IT-NVFP4-Recipe
+# Container: vllm/vllm-openai:v0.25.1
+# Runtime: vLLM | Context: default
+# Notes: MTP speculative decoding, tool calling, thinking/reasoning support
+# =============================================================================
+
+recipe_version: "2"
+model: nvidia/Gemma-4-31B-IT-NVFP4
+model_revision: 4135a98a9b728a548947683219633b25682223ac
+runtime: vllm
+container: vllm/vllm-openai:v0.25.1
+# 2026-09-27: official vllm-openai images bake ENTRYPOINT ["vllm","serve"]; sparkrun aborts with
+# "declares ENTRYPOINT" (measured on this exact tag in laguna-s-2.1-stock-nvfp4-tp1.yaml). Blank it.
+executor_config:
+  entrypoint: ""
+min_nodes: 1
+max_nodes: 1
+
+metadata:
+  category: chat
+  context: auto
+  context_max: 61440
+  modalities: {input: [text, image], output: [text]}
+  best_for: [tools, reasoning]
+  traits: []
+  status: lints
+  description: >-
+    NVIDIA Gemma-4-31B-IT-NVFP4 via vLLM with MTP speculative decoding —
+    tool calling, thinking/reasoning support.
+    Source-validated by MiaAI-Lab.
+  maintainer: MiaAI-Lab (https://github.com/MiaAI-Lab)
+  model_params: 31B
+  model_dtype: nvfp4
+  quantization: nvfp4
+  quant_bits: 4
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.90
+  served_model_name: gemma-4-31b-stock-nvfp4-tp1
+
+command: |
+  vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --tensor-parallel-size {tensor_parallel} \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --trust-remote-code

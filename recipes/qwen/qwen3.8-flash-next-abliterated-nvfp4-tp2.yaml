@@ -21,7 +21,7 @@
 # >>> UNCENSORED: dealignai/Qwen3.8-Flash-Next-ABLITERATED-NVFP4 has its refusals removed in the
 # >>>   weights. It will answer harmful requests. Keep the endpoint off any public ingress and away
 # >>>   from untrusted input.
-# >>> Source: copy of qwen3.8-flash-next-nvfp4-tp2.yaml (row 48), itself a local copy of
+# >>> Source: copy of qwen3.8-flash-next-stock-nvfp4-tp2.yaml (row 48), itself a local copy of
 # >>>   @eugr/qwen3.8-flash-next-nvfp4-cluster. Differences from row 48: model id, served name,
 # >>>   no `--quantization modelopt_mixed` (hf_quant_config says quant_algo NVFP4, vLLM reads the
 # >>>   method from config.json), and VLLM_ENABLE_ROCE_ALLREDUCE "0" (see the env block: with it
@@ -93,7 +93,7 @@ defaults:
   linear_backend: b12x
   load_format: safetensors
   num_speculative_tokens: 4
-  served_model_name: qwen3.8-flash-next-abliterated
+  served_model_name: qwen3.8-flash-next-abliterated-nvfp4-tp2
 
 command: |
   vllm serve {model} \

@@ -1,0 +1,77 @@
+# >>> CONTEXT EXCEPTION (user-approved 2026-12-10): 131072 is below the native 1,048,576 because one
+# >>>   node cannot hold more. For full native context use laguna-s-2.1-stock-nvfp4-tp2.yaml (both nodes, 1M).
+# >>> VERIFIED 2026-09-27 (fleet pass 5) — source: https://github.com/MiaAI-Lab/Laguna-S-2.1-DGX-Spark-RTX-6000-PRO
+# >>> Measured on this cluster: 16.9 tok/s c=1 (16.5 at 8k, 15.0 at 32k depth), 46.5 aggregate
+# >>> 8-way at depth 0; loads 92.9 GiB in 605 s; KV 0.18M tokens at 131k ctx (1.34x).
+# >>> Context is 131072, NOT 262144: at 262k the KV need exceeds the node, and util 0.90 trips
+# >>> earlyoom — now 0.85 / 131072. Needs a co-tenant-free node (pass 3 died to ollama's gemma4:31b).
+# >>> The 0.18M KV pool queues under 8-way load at depth (TTFR 85 s @ 32k) — single-stream lane.
+# >>> Evidence: benchmarks/results_laguna-s-2.1.json, mem_laguna-s-2.1.txt, FLEET-2026-09-27.md.
+# >>> Weights: head only (92.9 GiB, complete) — fine for TP=1. See MODELS.md.
+
+# =============================================================================
+# sparkrun recipe — Poolside Laguna-S-2.1 NVFP4   [MiaAI-Lab]
+# SINGLE NODE (TP=1 / 1 GPU) on DGX Spark GB10 / RTX 6000 PRO.
+# -----------------------------------------------------------------------------
+# Model: poolside/Laguna-S-2.1-NVFP4
+# Source: https://github.com/MiaAI-Lab/Laguna-S-2.1-DGX-Spark-RTX-6000-PRO
+# Container: vllm/vllm-openai:v0.25.1
+# Runtime: vLLM | Context: 256k
+# Notes: DFlash speculative decoding
+# =============================================================================
+
+recipe_version: "2"
+model: poolside/Laguna-S-2.1-NVFP4
+model_revision: 826aacdf6d8b2699d4e367def6f17c83b06044c2
+runtime: vllm
+container: vllm/vllm-openai:v0.25.1
+# MEASURED 2026-09-27 (fleet benchmark): this image bakes ENTRYPOINT ["vllm","serve"], so sparkrun's
+# launcher is appended as arguments and the launch aborts with "Container image ... declares ENTRYPOINT".
+# Blanking it restores sparkrun's run-then-exec model (same fix as qwen3.8-27b-stock-nvfp4-tp1.yaml).
+executor_config:
+  entrypoint: ""
+min_nodes: 1
+max_nodes: 1
+
+metadata:
+  category: chat
+  context: 131072
+  context_max: 131072
+  modalities: {input: [text], output: [text]}
+  best_for: [coding, agents]
+  traits: []
+  status: verified
+  description: >-
+    Poolside Laguna-S-2.1 NVFP4 via vLLM on single DGX Spark / RTX 6000 PRO —
+    DFlash speculative decoding. Source-validated by MiaAI-Lab.
+  maintainer: MiaAI-Lab (https://github.com/MiaAI-Lab)
+  model_params: 30B
+  model_dtype: nvfp4
+  quantization: nvfp4
+  quant_bits: 4
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 1
+  # MEASURED 2026-09-27: at 0.90 the node runs dry — "Model loading took 93.21 GiB", vLLM then grabs
+  # 13.37 GiB of KV, NVRM logs NV_ERR_NO_MEMORY and earlyoom SIGTERMs the engine at 1.98 % available.
+  # 0.85 × 121.69 GiB = 103.4 GiB: 93.2 weights + 1.6 CUDA graphs + ~8.6 KV (131072 needs 6.2).
+  gpu_memory_utilization: 0.85
+  # MEASURED 2026-09-27: the weights are 99.7 GB on disk (48-layer, 256-expert MoE — nothing like the
+  # card's "30B"). With 0.90 × 121.7 GiB that leaves 10.22 GiB for KV, and vLLM refuses 262144:
+  # "12.35 GiB KV cache is needed to serve one request at max seq len". 131072 needs ~6.2 GiB and
+  # boots; native max_position_embeddings is 1,048,576 but this node cannot hold it.
+  max_model_len: 131072
+  served_model_name: laguna-s-2.1-stock-nvfp4-tp1
+
+command: |
+  vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --tensor-parallel-size {tensor_parallel} \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --max-model-len {max_model_len} \
+    --trust-remote-code

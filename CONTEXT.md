@@ -58,7 +58,7 @@ _Avoid_: proof, results
 **Checkpoint**:
 The model weights a recipe serves, named in its `model:` field. Almost every
 recipe loads that Hugging Face repo; the exception is
-`glm-5.3-flash-abliterated-nvfp4kv-long-tp2`, which sets `model_path:` to a
+`glm-5.3-flash-instruct-abliterated-long-nvfp4-tp2`, which sets `model_path:` to a
 local snapshot under `/cache/huggingface` (the container view of the host HF
 cache).
 _Avoid_: model (ambiguous between the weights and the thing being served), repo

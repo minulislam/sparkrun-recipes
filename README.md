@@ -37,11 +37,11 @@ Both nodes are GB10 with about 121 GiB unified memory.
 
 ```bash
 # from a local recipe file
-sparkrun run ./recipes/gemma/diffusiongemma-26b-a4b-nvfp4.yaml --cluster dgx-pair --tp 1 --no-follow
+sparkrun run ./recipes/gemma/diffusiongemma-26b-a4b-stock-nvfp4-tp1.yaml --cluster dgx-pair --tp 1 --no-follow
 
 # or, after refreshing the registry, by name
 sparkrun registry update spark-forge
-sparkrun run @spark-forge/diffusiongemma-26b-a4b-nvfp4 --cluster dgx-pair --tp 1
+sparkrun run @spark-forge/diffusiongemma-26b-a4b-stock-nvfp4-tp1 --cluster dgx-pair --tp 1
 
 # stop (same flags as run)
 sparkrun stop ./recipes/<family>/<file>.yaml --cluster dgx-pair --tp 1
@@ -60,7 +60,7 @@ in [`INDEX.md`](INDEX.md) — the notes below are a pointer, not the source of
 truth.
 
 - **Headline table** (INDEX rows 1–9, 11): the original AEON / GB10 set with
-  live speed numbers. Row 11 (`gemma4-26b-stock-vllm`) is the no-DFlash
+  live speed numbers. Row 11 (`gemma-4-26b-a4b-uncensored-nvfp4-tp1`) is the no-DFlash
   fallback; INDEX records its throughput as untested.
 - **MiaAI-Lab ports** (INDEX rows 16–38, gaps are retired numbers): auto-ported
   from [MiaAI-Lab](https://github.com/MiaAI-Lab) `start.sh` scripts. **Unverified
@@ -77,11 +77,11 @@ Quick launch examples:
 
 ```bash
 # Single-node (TP=1)
-sparkrun run ./recipes/qwen/qwen3.8-27b-nvfp4-tp1.yaml --cluster dgx-pair --tp 1 --dry-run
+sparkrun run ./recipes/qwen/qwen3.8-27b-stock-nvfp4-tp1.yaml --cluster dgx-pair --tp 1 --dry-run
 # Multi-node (TP=2) — needs the pair, and weights on both nodes
-sparkrun run ./recipes/deepseek/deepseek-v4-flash-0731-tp2.yaml --cluster dgx-pair --tp 2 --dry-run
+sparkrun run ./recipes/deepseek/deepseek-v4-flash-0731-stock-tp2.yaml --cluster dgx-pair --tp 2 --dry-run
 # SGLang
-sparkrun run ./recipes/qwen/qwen3.8-27b-nvfp4-tp1-sglang.yaml --cluster dgx-pair --tp 1 --dry-run
+sparkrun run ./recipes/qwen/qwen3.8-27b-stock-nvfp4-radix-tp1-sglang.yaml --cluster dgx-pair --tp 1 --dry-run
 ```
 
 ### Two-node layout
@@ -89,8 +89,8 @@ sparkrun run ./recipes/qwen/qwen3.8-27b-nvfp4-tp1-sglang.yaml --cluster dgx-pair
 Independent replicas beat TP=2 on GB10 for anything that fits on one node:
 
 - **Spark A (head):** `diffusiongemma` (interactive) or `qwen36-27b` (flagship quality)
-- **Spark B (worker):** `nemotron3-omni` or `qwen36-35b-…-batch` (fleet lane) — `--hosts 10.10.20.11`
-- **Or**, for a model too large for a single node: both nodes → `minimax-m2.7-nvfp4-vllm-tp2` TP=2 (verified 2026-09-29 at full 196k context)
+- **Spark B (worker):** `nemotron-3-nano-omni-aeon-ultimate-uncensored-nvfp4-tp1` or `qwen3.6-35b-a3b-abliterated-batch-nvfp4-tp1` (fleet lane) — `--hosts 10.10.20.11`
+- **Or**, for a model too large for a single node: both nodes → `minimax-m2.7-stock-nvfp4-tp2` TP=2 (verified 2026-09-29 at full 196k context)
 
 INDEX lists the current two-node recipes (DeepSeek, GLM-5.3, Flash-Next,
 Inkling, Step-3.7, Hy3, Leanstral, MiniMax, Nemotron Super). Read the row

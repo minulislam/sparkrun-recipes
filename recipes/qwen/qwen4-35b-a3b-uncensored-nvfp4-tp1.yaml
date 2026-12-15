@@ -57,7 +57,7 @@ defaults:
   max_num_batched_tokens: 4096
   kv_cache_dtype: fp8
   load_format: safetensors
-  served_model_name: qwen4-35b-a3b-uncensored
+  served_model_name: qwen4-35b-a3b-uncensored-nvfp4-tp1
 
 command: |
   vllm serve {model} \

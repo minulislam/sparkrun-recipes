@@ -1367,3 +1367,42 @@ the worker over CX7 for parallel TP1 runs. `sparkrun-auto-alias` caused stale sp
 (25 s SIGKILL of `sparkrun proxy alias add`): script timeouts raised to 600/120 s, timer moved to
 5 min and then disabled by the user; gateway `sparkrun-proxy.service` had crash-looped 9,630
 times since 2026-12-09 10:46 and recovered once the stale lock rows were removed.
+
+## 2026-12-11: jnjn Qwen4 uncensored NVFP4 on one Spark
+
+Added `qwen4-35b-a3b-uncensored-nvfp4-tp1` and verified it through sparkrun on
+`gb10-solo`. The recipe pins jnjn v0.2 (`7eab17d`) because v0.3 adds a quantized
+`lm_head.weight_scale` rejected by both the eugr dev58 and dedicated f247de72 vLLM builds.
+The serving route uses `vllm/vllm-openai:qwen4` retagged locally as
+`spark-forge/vllm-qwen4:f247de72`, baseline generation (no MTP), native 1,048,576 context,
+FP8 KV, 0.52 GPU utilization, and file-backed Engram disk offload. It reaches first-token
+readiness in 120.7 s, reports 3,690,576 KV tokens, and uses 62,261 MiB in `nvidia-smi`.
+Math, tool calling, a generated red-image vision probe, and over-limit HTTP 400 all passed.
+Quick thinking-off sample: 37.18 tok/s c=1 and 125.63 tok/s aggregate c=8; not a full ladder.
+The 11 shards (41.82 GiB) are complete on the head and match the NAS backup. Evidence:
+`benchmarks/QWEN4-35B-A3B-UNCENSORED-2026-12-11.md`. The workload was left running.
+
+## 2026-12-15: one name per recipe; sparkrun install cleanup
+
+- **Naming.** `NAMING.md` sets one name per recipe: filename stem = `served_model_name` =
+  loader catalog name. 46 recipes renamed, all 56 served names changed (ten had served
+  under a Hugging Face id; eight vLLM commands gained `--served-model-name`). Checked:
+  every recipe passes `sparkrun recipe validate` and renders `served_model_name` equal to
+  its filename. Old-to-new table in `NAMING.md`. Benchmark files keep their old names.
+- **DeepSeek dial.** The sparkrun-ui draft launch (served as
+  `deepseek-v4-flash-0731-refusal-dial`) crashed 04:11:51 (`VllmWorker-0 died
+  unexpectedly`, 4 requests running, ~6% host memory free, no OOM or Xid in the
+  journal); stopped. The dial was measured working 2026-10-13 (lambda 2.0: 1/100
+  harmful refused). Lambda boots at 0 (`VLLM_REFUSAL_LAMBDA_INIT` default) and the
+  recipe's `post_exec` sets 2.0; a launch that skips the hook serves stock.
+- **Sparkrun install.** 0.4.2 is current on PyPI and the only install; the
+  root-owned `/usr/local/bin/sparkrun` shim is a duplicate for the user to `sudo rm`.
+  The `UV_OFFLINE` workaround (`~/.config/environment.d/50-uv-offline.conf`,
+  `~/.local/share/litellm-wheels`) is removed: IPv6 is disabled by
+  `/etc/sysctl.d/99-no-ipv6.conf`, and `uvx` installs the pinned
+  `litellm[proxy]==1.82.6` online. coldsnap pinned to tag v0.2.0 (`6071766`); k8s
+  plugin disabled (no kubeconfig, no recipe uses it); a stale sparkrun 0.3.10 removed
+  from the Hermes sandbox uv cache. The sparkrun daemon, stopped since 2026-12-14 02:07,
+  is running again.
+- **Worker.** gx10-spark's management address moved from Wi-Fi to the wired port
+  `enP7s7` as static `10.10.20.11`; Wi-Fi autoconnect is off.
