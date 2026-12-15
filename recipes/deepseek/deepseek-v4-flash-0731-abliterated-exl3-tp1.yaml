@@ -1,4 +1,8 @@
-# >>> LINTS ONLY 2026-12-15 — not launched yet (weights downloading; no free node).
+# >>> VERIFIED 2026-12-16 on gx10-solo: max_model_len 384,000, weights 95.4 GiB, KV 7.71 GiB = 397,607
+# >>>   tokens, ready in ~6 min on a warm derived cache, ~22-24 tok/s c=1 with DSpark. Ablation logged ON
+# >>>   for layers 10-42 at lambda 3.5; answered both refusal probes (thinking on, effort max).
+# >>> HEAD (gb10-solo) CANNOT RUN IT: vLLM reports 110.9 GiB free there (resident services), short of the
+# >>>   114.4 GiB that 0.94 needs; at 0.90 only 3.15 GiB KV remains (~8k tokens). Use gx10-solo.
 # >>> ABLATED AT RUNTIME: stock 0xSero/deepseek-v4-flash-0731-spark weights (EXL3 3.0 bpw REAP-K216,
 # >>>   TP4 rank-sliced, 99.5 GiB) + a rank-1 refusal direction projected out of the attention output
 # >>>   (wo_b) of layers 10-42 on every forward pass, lambda 3.5. No weights are modified; the value is
@@ -15,10 +19,11 @@
 # >>>   99.5 GiB = 0.82 x 121.7 GiB, so 0.82 cannot even load them. Upstream measured a 439,622-token
 # >>>   KV pool at 0.94. Needs a node with NOTHING else resident and page cache dropped first
 # >>>   (vLLM reads MemFree). Upstream warns a failed boot must not restart-loop.
-# >>> ONE-TIME PREP per node before the first launch (the entrypoint otherwise calls
-# >>>   snapshot_download, which fails offline): coalesce TP4 -> TP1 into
-# >>>   ~/.cache/huggingface/derived/dsv4-flash-0731-spark-tp1 (hardlinks, no extra space). The
-# >>>   DSpark K64 draft is built on first boot into .../derived/dsv4-flash-0731-spark-dspark-k64.
+# >>> FIRST BOOT per node (~40 min): with the HF snapshot staged, the entrypoint coalesces TP4 -> TP1
+# >>>   offline into ~/.cache/huggingface/derived/dsv4-flash-0731-spark-tp1 (hardlinks for carried files)
+# >>>   and builds the DSpark K64 draft into .../derived/dsv4-flash-0731-spark-dspark-k64. Later boots
+# >>>   reuse both. The container runs as root, so those files come out root-owned mode 600; chown them
+# >>>   back to 1000:1000 (via a container) before rsyncing them to the other node.
 # >>> LINT: `unpinned-model-revision` is a false positive here. The entrypoint loads the snapshot
 # >>>   directory named by {model_revision} directly and never resolves a revision through HF.
 # >>> IMAGE: ghcr.io/0xsero/deepseek-v4-flash-0731-spark-sparkinfer@sha256:2e077489... is published by
@@ -52,7 +57,7 @@ metadata:
   modalities: {input: [text], output: [text]}
   best_for: [reasoning, coding, long-context]
   traits: [uncensored]
-  status: lints
+  status: verified
   description: "DeepSeek-V4-Flash-0731 EXL3 3.0bpw on one DGX Spark with runtime refusal-direction ablation, 384k context"
   model_params: 284000000000
   model_dtype: exl3
