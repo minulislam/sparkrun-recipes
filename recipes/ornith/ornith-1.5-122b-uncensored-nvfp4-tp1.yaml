@@ -15,11 +15,13 @@ recipe_version: "2"
 model: dealignai/Ornith-1.5-122B-UNCENSORED-NVFP4
 model_revision: e6a1c1785949cc6e1ccd8af766f0a6148f575e6b
 runtime: vllm
-container: vllm/vllm-openai:v0.25.1
+container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly:2026120902
 min_nodes: 1
 max_nodes: 1
 
-# The image bakes ENTRYPOINT ["vllm","serve"], which would swallow sparkrun's command.
+# vLLM 0.25.1 cannot load this checkpoint: its FP8 lm_head (lm_head.weight_scale) is rejected for
+# Qwen3_5MoeForCausalLM (seen 2026-12-15). dealignai validated it on GB10 with vLLM 0.31.1rc1;
+# this spark-arena nightly is vLLM 0.35.0rc1. Its ENTRYPOINT is nvidia_entrypoint.sh, so clear it.
 executor_config:
   entrypoint: ""
 

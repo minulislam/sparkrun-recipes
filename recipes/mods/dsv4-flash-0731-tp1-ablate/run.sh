@@ -5,8 +5,8 @@
 # Upstream bind-mounts these files via docker compose; sparkrun has no per-recipe bind mounts,
 # so they are copied over the image's copies here. The refusal-direction overlay
 # (vllm/models/deepseek_v4/nvidia/model.py) is always installed: this recipe always ablates.
-# The image's own coalescer is kept on purpose (it hardlinks; upstream's copy-instead override
-# only matters when the source sits on another filesystem).
+# The coalescer is upstream's copy-fallback version, patched to hardlink the blob a snapshot
+# symlink points to (the image's version hardlinks the symlink itself, which dangles).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 F="$HERE/files"
@@ -24,6 +24,7 @@ install_file vllm/models/deepseek_v4/nvidia/dspark.py       /opt/vllm/vllm/model
 install_file vllm/models/deepseek_v4/nvidia/model.py        /opt/vllm/vllm/models/deepseek_v4/nvidia/model.py
 install_file serve-ds4-flash.sh                             /opt/vllm/serve-ds4-flash.sh
 install_file entrypoint-256k.sh                             /opt/recipe/scripts/entrypoint.sh
+install_file coalesce_rank_sliced_exl3.py                   /opt/recipe/scripts/coalesce_rank_sliced_exl3.py
 chmod 0755 /opt/vllm/serve-ds4-flash.sh /opt/recipe/scripts/entrypoint.sh
 find /opt/sparkinfer /opt/vllm/vllm/models/deepseek_v4 -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
 

@@ -16,6 +16,9 @@ draft_dir=${SPEC_MODEL_PATH:-/models/dspark-draft-k64}
 
 if [[ ! -f "${model_dir}/rank-sliced-tp1-manifest.json" ]]; then
   mkdir -p "${source_dir}" "${model_dir}"
+  # spark-forge: sparkrun stages the snapshot in the HF cache and runs offline, so
+  # download only when the source snapshot is missing.
+  [[ -f "${source_dir}/model.safetensors.index.json" ]] || \
   MODEL_REPO=${model_repo} MODEL_REVISION=${model_revision} \
     MODEL_SOURCE_DIR=${source_dir} /opt/runtime-venv/bin/python - <<'PY'
 import os
