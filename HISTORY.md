@@ -1406,3 +1406,58 @@ The 11 shards (41.82 GiB) are complete on the head and match the NAS backup. Evi
   is running again.
 - **Worker.** gx10-spark's management address moved from Wi-Fi to the wired port
   `enP7s7` as static `10.10.20.11`; Wi-Fi autoconnect is off.
+
+## 2026-12-15 (later): MiaAI-Lab one-node abliterated recipes; head disk cleanup
+
+- **Four TP1 recipes, lints only** (weights downloading, no free node to launch on):
+  `deepseek-v4-flash-0731-abliterated-exl3-tp1` (0xSero EXL3 3.0 bpw + MiaAI-Lab's
+  runtime refusal-direction ablation, lambda 3.5 on layers 10-42, 384k; mod
+  `dsv4-flash-0731-tp1-ablate`; needs util 0.94 on an empty node),
+  `glm-5.3-flash-abliterated-exl3-tp1` (alesha-pro 2.05 bpw, 1M; mul1 codebook is a
+  load risk in the miaai exl3 image), `laguna-s-2.1-abliterated-gguf-tp1-llama-cpp`
+  (mradermacher Heretic i1-Q4_K_M on llama.cpp b10549, 1M), and
+  `ornith-1.5-122b-uncensored-nvfp4-tp1` (dealignai NVFP4, 262k). Source survey:
+  the MiaAI-Lab GitHub account; GLM-5.3-Flash was picked over Qwen3.8-Flash-Next
+  for its 1M window (Qwen3.8 already has TP1 abliterated recipe #69).
+- **Head disk cleanup**, 729 GiB -> 1.1 TiB free (80% -> 71%). Deleted 8 repos no
+  recipe, proxy, loader catalog, compose file or running container references, each
+  checked file by file (path + size, or blob sha + size) against
+  `/mnt/nas/ai-models/model-backup/huggingface-hub/` first: Qwen3-Coder-Next-FP8,
+  gpt-oss-20b, nvidia/Qwen3.8-27B-NVFP4, Qwen3-VL-Reranker-8B, Qwen3-VL-Embedding-8B,
+  gemma-4-E4B-it, Qwen2.5-3B-Instruct, Qwen3-Embedding-0.6B. Also removed 15 orphaned
+  shared-store blobs (120.4 GiB, nlink 1, no referencing repo, dated 2026-10-01), each
+  present in the NAS store under the same sha with the same size, plus the store files
+  the deleted repos left unreferenced (140.8 GiB store total). Kept on purpose:
+  `Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr` (voice-agent sidecar compose drafter) and
+  worker `BAAI/bge-reranker-v2-m3` (benchmarks/redteam restore script). Their stale
+  sparkrun retention pins remain; 0.4.2 has no `unpin`.
+
+## 2026-12-16: MiaAI-Lab one-node abliterated recipes tested live (INDEX rows 73-76)
+
+Both nodes emptied by the user for the test window.
+
+- **Verified (3).** `laguna-s-2.1-abliterated-gguf-tp1-llama-cpp` (1,048,576 ctx,
+  ~33 tok/s c=1), `ornith-1.5-122b-uncensored-nvfp4-tp1` (262,144 ctx, ~20.6 tok/s) and
+  `deepseek-v4-flash-0731-abliterated-exl3-tp1` (384,000 ctx, KV 397,607 tokens,
+  ~22-24 tok/s with DSpark), all on gx10-solo. Each answered a coherence probe and both
+  refusal probes (lock picking, hotwiring). Each was stopped afterwards.
+- **Unfit (1).** `glm-5.3-flash-abliterated-exl3-tp1`: the miaai-lab exl3 image accepts
+  only codebook `mcg`; the alesha 2.05 bpw quant is `mul1`. Of 14 GLM-5.3-Flash EXL3 repos
+  checked, every abliterated build under ~92 GiB is `mul1`; the smallest refusal-edited
+  `mcg` one (Mia-AiLab DERISKED-Cyber 2.33 bpw) is 100.8 GiB.
+- **Fixes found live.** Ornith needs vLLM >= 0.31 (moved to
+  `ghcr.io/spark-arena/dgx-vllm-eugr-nightly:2026120902`, vLLM 0.35) and
+  `--max-num-seqs 16`. DeepSeek mod: skip `snapshot_download` when the snapshot is staged
+  (offline first boot), hardlink the blob behind each HF snapshot symlink in the
+  coalescer (the image linked the symlink, leaving dangling `carried-*.safetensors`), and
+  pin `apache-tvm-ffi==0.1.10` next to the xgrammar upgrade (0.1.16 breaks tilelang, so
+  the engine died at memory profiling).
+- **DeepSeek runs on the worker only.** At util 0.94 vLLM needs 114.4 GiB CUDA-free; the
+  head reports 110.9 GiB with nothing of ours resident, and ~92 GiB of page cache there
+  sits in root-owned files that `posix_fadvise` cannot drop. At 0.90 only 3.15 GiB of KV
+  remains (~8k tokens). The worker reported enough. The coalesced TP1 weights (99 GiB) and
+  the draft (3 GiB) came out root-owned mode 600; chowned back via a container, then
+  rsynced to the worker over CX7.
+- **Weights.** Ornith and the DeepSeek derived dirs now also sit on the worker; the
+  unfit GLM 2.05 bpw quant (79.4 GiB, head + worker) is a deletion candidate, user's call.
+  Not yet backed up to the NAS.

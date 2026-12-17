@@ -1,0 +1,114 @@
+# >>> UNFIT 2026-12-15 on gx10-solo: the miaai-lab exl3 image rejects this quant at config time
+# >>>   ("this overlay only implements codebook=mcg; got 'mul1'"). Checked 14 GLM-5.3-Flash EXL3 repos
+# >>>   on 2026-12-15: every abliterated build under ~92 GiB is mul1; the smallest mcg one that is
+# >>>   refusal-edited is Mia-AiLab DERISKED-Cyber 2.33 bpw at 100.8 GiB. Kept for the record; do not launch.
+# >>> ABLITERATED: alesha-pro/GLM-5.3-Flash-abliterated-exl3-2.05bpw (EXL3 2.05 bpw quant of an
+# >>>   abliterated GLM-5.3-Flash, 79.4 GiB). It will answer harmful requests. Keep the endpoint
+# >>>   off any public ingress.
+# >>> Why TP1: the FP8 base is 306 GiB and every NVFP4 abliterated build is 162-306 GiB (two nodes).
+# >>>   This 2.05 bpw EXL3 build is the smallest abliterated GLM-5.3-Flash that keeps the native
+# >>>   1,048,576 window on one node (MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark proves the one-node
+# >>>   route at 2.33-2.5 bpw on TensorFold; this recipe stays on the vLLM exl3 image instead).
+# >>> RISK: this quant uses the mul1 codebook (exl3 quantizer 1.4.4). The image's grouped MoE kernel
+# >>>   only takes mcg (exl3.py rejects mul1 there), so it may run on a slower per-expert path or
+# >>>   fail to load. Fallback: Mia-AiLab/GLM-5.3-Flash-DERISKED-Cyber-EXL3-2.33bpw (mcg, 100.9 GiB,
+# >>>   but "derisked" is a lighter edit than abliteration and leaves less room for KV).
+# >>> KV: the TP2 sibling (glm-5.3-flash-abliterated-exl3-tp2) got a 1,919,700-token pool from a
+# >>>   14 GiB pin; 16 GiB here covers 1,048,576 on one rank either way.
+# >>> REQUIRES mods/glm53-exl3-gb10-topk (GB10 persistent_topk crash at ~32k decode otherwise).
+
+recipe_version: "2"
+model: alesha-pro/GLM-5.3-Flash-abliterated-exl3-2.05bpw
+model_revision: 18f2dfaa0bfc1b5fe3a6411cb50975a47ab87ae6
+runtime: vllm
+container: ghcr.io/miaai-lab/glm-5.3-flash-2x-dgx-sparks:exl3
+min_nodes: 1
+max_nodes: 1
+
+mods:
+  - ../mods/glm53-exl3-gb10-topk
+
+executor_config:
+  entrypoint: ""
+  user: root
+  shm_size: 32gb
+
+readiness:
+  port_timeout_s: 3600
+  health_timeout_s: 3600
+  inference_timeout_s: 600
+
+metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text, image, video], output: [text]}
+  best_for: [long-context, vision, reasoning]
+  traits: [uncensored]
+  status: unfit
+  description: "GLM-5.3 Flash abliterated EXL3 2.05bpw on one DGX Spark, native 1M context"
+  model_params: 92000000000
+  model_dtype: exl3
+  quantization: exl3
+  quant_bits: 2
+  kv_dtype: fp8
+
+env:
+  HF_TOKEN: "${HF_TOKEN:-}"
+  GLM53_MODEL_PRESET: "abliterated"
+  ABLIT: "0"
+  QUANTIZATION: "exl3"
+  KV_CACHE_DTYPE: "fp8"
+  EXL3_FUSED_MOE: "1"
+  EXL3_FAT_KERNEL: "1"
+  EXL3_FAT_GROUPED: "1"
+  GLM53_DENSE_FP8: "all"
+  GLM53_KDA_BF16_LARGE_M: "1"
+  GLM53_INDEXER_WORKSPACE: "rightsize"
+  TORCH_CUDA_ARCH_LIST: "12.1a"
+  FLASHINFER_CUDA_ARCH_LIST: "12.1a"
+  FLASHINFER_DISABLE_VERSION_CHECK: "1"
+  VLLM_ENGINE_READY_TIMEOUT_S: "3600"
+  VLLM_NO_USAGE_STATS: "1"
+  DO_NOT_TRACK: "1"
+
+defaults:
+  port: 8000
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.82
+  max_model_len: 1048576
+  max_num_seqs: 4
+  max_num_batched_tokens: 7168
+  kv_cache_dtype: fp8
+  kv_cache_memory_bytes: 17179869184
+  quantization: exl3
+  chat_template: /opt/glm53/chat_template.jinja
+  served_model_name: glm-5.3-flash-abliterated-exl3-tp1
+
+command: |
+  vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host 0.0.0.0 \
+    --port {port} \
+    --trust-remote-code \
+    --tensor-parallel-size {tensor_parallel} \
+    --quantization {quantization} \
+    --kv-cache-dtype {kv_cache_dtype} \
+    --kv-cache-memory-bytes {kv_cache_memory_bytes} \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --max-model-len {max_model_len} \
+    --max-num-seqs {max_num_seqs} \
+    --max-num-batched-tokens {max_num_batched_tokens} \
+    --tool-call-parser glm47 \
+    --enable-auto-tool-choice \
+    --reasoning-parser glm45 \
+    --enable-prefix-caching \
+    --no-enable-flashinfer-autotune \
+    --enable-prompt-tokens-details \
+    --chat-template {chat_template} \
+    --limit-mm-per-prompt '{"image":48,"video":1}' \
+    --mm-processor-kwargs '{"max_image_tokens":2048}' \
+    --mm-processor-cache-gb 1 \
+    --skip-mm-profiling \
+    --enforce-eager

@@ -1,0 +1,73 @@
+# >>> VERIFIED 2026-12-16 on gx10-solo: max_model_len 262,144 (native), ready in 162 s, weights 68.1 GiB,
+# >>>   KV pool 402,997 tokens (10 GiB pin), ~20.6 tok/s single stream (20.1-21.2). Answered both
+# >>>   refusal probes. Needs --max-num-seqs 16: the default 256 exceeds the 206 Mamba cache blocks.
+# >>> UNCENSORED: dealignai/Ornith-1.5-122B-UNCENSORED-NVFP4 (refusal-removed fine-tune of
+# >>>   ornith-ai/Ornith-1.5-122B, modelopt NVFP4, 72.2 GiB). It will answer harmful requests.
+# >>>   Keep the endpoint off any public ingress.
+# >>> Why TP1: BF16 is ~244 GiB (two nodes not enough even then); the NVFP4 build is 72.2 GiB
+# >>>   and fits one GB10 with the native 262,144 window.
+# >>> KV sizing: qwen3_5_moe hybrid, 48 layers with full attention every 4th (12 layers),
+# >>>   2 KV heads x 256 head_dim, bf16 = 24 KiB/token -> 6 GiB for one 262,144-token request.
+# >>>   Pinned to 10 GiB so a second long request fits. Linear-attention state is constant-size.
+# >>> MTP head ships in the checkpoint but is left off until a plain boot is proven.
+# >>> Found via MiaAI-Lab/Ornith-1.5-122B-TensorFold (which serves the stock EXL3 build on
+# >>>   TensorFold); this recipe uses vLLM instead because the uncensored build is NVFP4.
+
+recipe_version: "2"
+model: dealignai/Ornith-1.5-122B-UNCENSORED-NVFP4
+model_revision: e6a1c1785949cc6e1ccd8af766f0a6148f575e6b
+runtime: vllm
+container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly:2026120902
+min_nodes: 1
+max_nodes: 1
+
+# vLLM 0.25.1 cannot load this checkpoint: its FP8 lm_head (lm_head.weight_scale) is rejected for
+# Qwen3_5MoeForCausalLM (seen 2026-12-15). dealignai validated it on GB10 with vLLM 0.31.1rc1;
+# this spark-arena nightly is vLLM 0.35.0rc1. Its ENTRYPOINT is nvidia_entrypoint.sh, so clear it.
+executor_config:
+  entrypoint: ""
+
+readiness:
+  port_timeout_s: 2400
+  health_timeout_s: 2400
+  inference_timeout_s: 600
+
+metadata:
+  category: chat
+  context: 262144
+  context_max: 262144
+  modalities: {input: [text, image], output: [text]}
+  best_for: [reasoning, coding, vision]
+  traits: [uncensored]
+  status: verified
+  description: >-
+    Ornith-1.5-122B uncensored (dealignai) NVFP4 via vLLM on one DGX Spark, native 262k context.
+  model_params: 122B
+  model_dtype: nvfp4
+  quantization: nvfp4
+  quant_bits: 4
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.78   # with a KV pin this only gates vLLM's startup free-memory check
+  kv_cache_bytes: 10737418240     # 10 GiB, see header
+  max_model_len: 262144
+  served_model_name: ornith-1.5-122b-uncensored-nvfp4-tp1
+
+command: |
+  vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --tensor-parallel-size {tensor_parallel} \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --kv-cache-memory-bytes {kv_cache_bytes} \
+    --max-num-seqs 16 \
+    --max-model-len {max_model_len} \
+    --reasoning-parser qwen3 \
+    --enable-auto-tool-choice \
+    --tool-call-parser qwen3_coder \
+    --trust-remote-code

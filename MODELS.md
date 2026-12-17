@@ -54,6 +54,10 @@ Legend: **H** = complete on head, **W** = complete on worker.
 
 | Model | Nodes | GiB | Recipes |
 |---|---|---|---|
+| `0xSero/deepseek-v4-flash-0731-spark` | H (+ coalesced TP1 copy on W) | 99.5 | `deepseek-v4-flash-0731-abliterated-exl3-tp1` (rev `22f28d3`, pinned on H; derived TP1 + DSpark draft in `~/.cache/huggingface/derived/` on both nodes, 99 + 3 GiB; VERIFIED on W 2026-12-16) |
+| `dealignai/Ornith-1.5-122B-UNCENSORED-NVFP4` | H W | 72.2 | `ornith-1.5-122b-uncensored-nvfp4-tp1` (rev `e6a1c17`, 50/50 shards; worker copy over CX7 2026-12-15; VERIFIED on W 2026-12-16) |
+| `mradermacher/Laguna-S-2.1-Uncensored-Heretic-i1-GGUF` | H W | 66.3 | `laguna-s-2.1-abliterated-gguf-tp1-llama-cpp` (rev `4713bd9`, i1-Q4_K_M only; VERIFIED on W 2026-12-15) |
+| `alesha-pro/GLM-5.3-Flash-abliterated-exl3-2.05bpw` | H W | 79.4 | `glm-5.3-flash-abliterated-exl3-tp1` (UNFIT: mul1 codebook; candidate for deletion, user's call) |
 | `DevelopingDad/Qwen3.8-Flash-Next-FP4-Local-Abliterated` | W | 95.2 | `qwen3.8-flash-next-abliterated-fp4-tp1` (downloaded 2026-11-18, rev fe8c47f) |
 | `jnjn/Qwen4-35B-A3B-Spark-UC-NVFP4` | H | 41.8 | `qwen4-35b-a3b-uncensored-nvfp4-tp1` (v0.2 rev `7eab17d`; VERIFIED 2026-12-11; 11/11 shards also on NAS) |
 | `poolside/Laguna-S-2.1-NVFP4` | H+W | 92.9 | `laguna-s-2.1-stock-nvfp4-tp1`, `laguna-s-2.1-stock-nvfp4-tp2` (worker copy over CX7 2026-12-10: 61 files match the head by path and size; pinned on the worker) |
