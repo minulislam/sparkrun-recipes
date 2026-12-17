@@ -54,8 +54,9 @@ section on each node (copy it to the worker first).
   Check `git branch --show-current` before committing.
 - **Registry → gateway.** Since 2026-12-09 `proxy.gateway: litellm` in
   `~/.config/sparkrun/proxy.yaml`: the LiteLLM proxy (`sparkrun-proxy.service`)
-  listens on `127.0.0.1:4001`, and `spark-loader.service` serves `0.0.0.0:4000`
-  in front of it. SparkRoute (plugin `sparkroute` 0.3.4) was switched off after
+  listens on `0.0.0.0:4001` (since 2026-12-18; no master key; `UV_PYTHON=3.13`
+  drop-in, because uvx on Python 3.14 fails to import uvloop), and
+  `spark-loader.service` serves `0.0.0.0:4000` in front of it over `127.0.0.1`. SparkRoute (plugin `sparkroute` 0.3.4) was switched off after
   `activation_failed` on the DeepSeek TP2 route; its config is saved as
   `proxy.yaml.sparkroute-20261209`. `sparkrun-auto-alias.timer` is disabled
   (2026-12-10), so set the `auto`/`default` aliases by hand with
@@ -168,7 +169,7 @@ section on each node (copy it to the worker first).
 ### Implicit Rules
 - spark-forge registry clones LOCAL main (file://); after committing on develop, fast-forward local main (never push main) then sparkrun registry update spark-forge
 - Worker gx10-spark: mgmt 10.10.20.11 is on Wi-Fi; copy data over CX7 10.100.144.1 (one /24 per port since 2026-12-05)
-- Gateway: spark-loader on 0.0.0.0:4000 in front of LiteLLM (sparkrun-proxy.service) on 127.0.0.1:4001 since 2026-12-09; SparkRoute off; auto-alias timer disabled
+- Gateway: spark-loader on 0.0.0.0:4000 in front of LiteLLM (sparkrun-proxy.service), which also listens on 0.0.0.0:4001 since 2026-12-18 (UV_PYTHON=3.13 drop-in); SparkRoute off; auto-alias timer disabled
 - Embedder :8000 + reranker :8001 run OUTSIDE sparkrun (docker compose `spark-pinned` on gb10) because sparkrun 0.4.2 reserves a whole GPU per workload
 - gh active account minulislam (rehanpatwary also logged in)
 - sparkrun venv python: ~/.local/share/uv/tools/sparkrun/bin/python (import sparkrun internals)
