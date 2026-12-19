@@ -1,3 +1,5 @@
+# >>> CURRENT 2026-12-19 on gx10-solo: gpu util 0.93, max_model_len 196,608 (was 0.94 / 384,000; earlyoom
+# >>>   killed the engine at 0.94). Run `sparkrun setup clear-cache --cluster gx10-solo` before launching.
 # >>> VERIFIED 2026-12-16 on gx10-solo: max_model_len 384,000, weights 95.4 GiB, KV 7.71 GiB = 397,607
 # >>>   tokens, ready in ~6 min on a warm derived cache, ~22-24 tok/s c=1 with DSpark. Ablation logged ON
 # >>>   for layers 10-42 at lambda 3.5; answered both refusal probes (thinking on, effort max).
@@ -75,7 +77,7 @@ env:
   PORT: "8000"
   MODE: "dspark"
   MAX_MODEL_LEN: "196608"
-  # 1 is the limit on gx10 at 0.94 (tested 2026-12-19). At 2, two requests gave 17.5-18.5 tok/s
+  # 1 is the limit on gx10 (tested at 0.94, 2026-12-19). At 2, two requests gave 17.5-18.5 tok/s
   # aggregate (vs 20.5 serial; DSpark does not gain from batching) and host memory fell to 1.75%
   # available, so earlyoom SIGTERMed the EngineCore. At 1 the host still sits at ~1.7% available,
   # protected only by earlyoom's swap condition (acts below 80% swap free).
@@ -84,7 +86,9 @@ env:
   # 0.93, not upstream's 0.94: at 0.94 gx10 kept ~1.7% host memory available and earlyoom SIGTERMed
   # the EngineCore twice on 2026-12-19 (once at MAX_NUM_SEQS 1). KV has a large fixed part: 0.94 gave
   # 7.71 GiB (384,000 fit), 0.92 gave 5.83 GiB (vLLM: max 15,660 tokens; 262,144 needs 7.01 GiB).
-  # 0.93 frees ~1.2 GiB for the host; window 196,608 (user-approved trade, 2026-12-19).
+  # Verified 0.93 on gx10 2026-12-19 after `sparkrun setup clear-cache`: KV 7.65 GiB = 221,901 tokens,
+  # window 196,608 (user-approved trade), 21 tok/s c=1 unchanged. Host available 2.83 GiB idle,
+  # 1.25 GiB minimum during a request, so earlyoom's -m 2 (2.5 GiB) is not safe here even at 0.93.
   GPU_MEMORY_UTILIZATION: "0.93"
   VLLM_DSV4_PADDED_NVFP4: "0"
   KV_FP8_ROPE: "0"
