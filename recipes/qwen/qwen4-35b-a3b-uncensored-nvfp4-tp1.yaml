@@ -55,7 +55,7 @@ defaults:
   tensor_parallel: 1
   gpu_memory_utilization: 0.52
   max_model_len: 1048576
-  max_num_seqs: 4
+  max_num_seqs: 8
   max_num_batched_tokens: 4096
   kv_cache_dtype: fp8
   load_format: safetensors
