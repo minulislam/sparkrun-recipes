@@ -43,7 +43,9 @@ metadata:
   model_vram: 42
 
 env:
-  VLLM_USE_RUST_FRONTEND: "1"
+  # Python frontend: the Rust one answers 501 to /v1/messages, which made spark-loader send
+  # Anthropic-style requests through LiteLLM, where a disconnect does not cancel generation.
+  VLLM_USE_RUST_FRONTEND: "0"
   VLLM_MARLIN_USE_ATOMIC_ADD: "1"
   FLASHINFER_ALLOW_EXPERIMENTAL_AUTO_BACKENDS: "1"
 
