@@ -43,6 +43,19 @@ Thinking disabled, temperature 0, end-to-end wall time including HTTP. This is a
 | 1 | 128 | 3.443 s | 37.18 tok/s |
 | 8 | 512 | 4.075 s | 125.63 tok/s aggregate |
 
+## max_num_seqs 4 vs 8 (2026-12-19)
+
+Python frontend (`VLLM_USE_RUST_FRONTEND=0`), 256 output tokens with `ignore_eos`, streaming, direct to vLLM on gb10 while live traffic held 1-3 sequences. Two runs each; per-request is decode tok/s after the first token.
+
+| Concurrency | seqs 4: per-request / aggregate / TTFT | seqs 8: per-request / aggregate / TTFT |
+|---|---|---|
+| 1 | 30.0-30.1 / 29.6-29.7 / 0.12 s | 31.0-32.1 / 29.8-31.6 / 0.12-0.33 s |
+| 2 | 27.1-29.3 / 53.1-57.7 / 0.12-0.17 s | 26.1 / 51.5 / 0.13 s (second run hit a live long prefill: 13.0) |
+| 4 | 29.0-30.8 / 57.3-61.5 / 3.8-4.6 s | 20.9-23.9 / 82.5-94.4 / 0.13-0.15 s |
+| 8 | 28.6-29.5 / 58.1-73.1 / 7.8-13.7 s | 23.4-24.7 / 91.6-101.5 / 3.0-3.2 s |
+
+At 4 the live traffic already filled the extra slots, so requests queued (TTFT). 8 keeps single-request speed and raises aggregate by about 40-60%. The recipe now ships 8.
+
 ## Failed configurations ruled out
 
 - jnjn v0.3 revision `b2b09e5a3f2a38980bb4b7b572df0ce2078fa266` adds `lm_head.weight_scale`; both the eugr dev58 and dedicated f247de72 vLLM builds reject it because `Qwen4Exp*` exposes only `lm_head.weight`. The recipe therefore pins v0.2, whose index contains only `lm_head.weight`.

@@ -55,6 +55,8 @@ defaults:
   tensor_parallel: 1
   gpu_memory_utilization: 0.52
   max_model_len: 1048576
+  # 8 measured 2026-12-19 (benchmarks/QWEN4-35B-A3B-UNCENSORED-2026-12-11.md): c=1 unchanged at ~31 tok/s,
+  # c=8 aggregate 92-101 tok/s vs 58-73 at 4. KV pool 3.67M tokens.
   max_num_seqs: 8
   max_num_batched_tokens: 4096
   kv_cache_dtype: fp8
