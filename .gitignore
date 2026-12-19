@@ -23,3 +23,6 @@ __pycache__/
 # Raw red-team generations: harmful-prompt outputs, reviewed locally only.
 # Summaries and verdicts go in benchmarks/*.md.
 benchmarks/redteam/results/
+
+# Local modernization analysis: lists unfixed security findings; keep off the public repo
+analysis/

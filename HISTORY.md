@@ -1461,3 +1461,17 @@ Both nodes emptied by the user for the test window.
 - **Weights.** Ornith and the DeepSeek derived dirs now also sit on the worker; the
   unfit GLM 2.05 bpw quant (79.4 GiB, head + worker) is a deletion candidate, user's call.
   Not yet backed up to the NAS.
+
+## 2026-12-19: modernization analysis (closed after the brief)
+
+- Ran the code-modernization pipeline read-only: preflight, assess, map, extract-rules,
+  brief. Outputs are in `analysis/sparkrun-recipes/`: `ASSESSMENT.md` (15 security
+  findings, 10 debt items), `TOPOLOGY.html` (120 nodes, 543 edges, 4 persona flows),
+  `BUSINESS_RULES.md` (34 rules from the repo's own scripts, none P0) and
+  `MODERNIZATION_BRIEF.md` (5 refactor-in-place phases, approved for Phase 1 only).
+- Closed there by the user's call: no phase was started and nothing in `recipes/`
+  changed. `analysis/` is gitignored because it lists unfixed security findings; it
+  stays on the head node's disk as the backlog.
+- `openwiki/` held an interrupted local `openwiki init` from 2026-12-10 that would have
+  deleted 3,593 lines of the committed wiki; it was stashed, not committed. The nightly
+  `openwiki-update.yml` job owns regeneration.
