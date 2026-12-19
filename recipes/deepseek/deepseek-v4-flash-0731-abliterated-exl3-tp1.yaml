@@ -74,17 +74,18 @@ env:
   HOST: "0.0.0.0"
   PORT: "8000"
   MODE: "dspark"
-  MAX_MODEL_LEN: "262144"
+  MAX_MODEL_LEN: "196608"
   # 1 is the limit on gx10 at 0.94 (tested 2026-12-19). At 2, two requests gave 17.5-18.5 tok/s
   # aggregate (vs 20.5 serial; DSpark does not gain from batching) and host memory fell to 1.75%
   # available, so earlyoom SIGTERMed the EngineCore. At 1 the host still sits at ~1.7% available,
   # protected only by earlyoom's swap condition (acts below 80% swap free).
   MAX_NUM_SEQS: "1"
   MAX_NUM_BATCHED_TOKENS: "8224"
-  # 0.92, not upstream's 0.94: at 0.94 gx10 kept ~1.7% host memory available and earlyoom SIGTERMed
-  # the EngineCore twice on 2026-12-19 (once at MAX_NUM_SEQS 1). 0.92 frees ~2.4 GiB for the host and
-  # costs KV, so the window drops from 384,000 to 262,144 (user-approved trade, 2026-12-19).
-  GPU_MEMORY_UTILIZATION: "0.92"
+  # 0.93, not upstream's 0.94: at 0.94 gx10 kept ~1.7% host memory available and earlyoom SIGTERMed
+  # the EngineCore twice on 2026-12-19 (once at MAX_NUM_SEQS 1). KV has a large fixed part: 0.94 gave
+  # 7.71 GiB (384,000 fit), 0.92 gave 5.83 GiB (vLLM: max 15,660 tokens; 262,144 needs 7.01 GiB).
+  # 0.93 frees ~1.2 GiB for the host; window 196,608 (user-approved trade, 2026-12-19).
+  GPU_MEMORY_UTILIZATION: "0.93"
   VLLM_DSV4_PADDED_NVFP4: "0"
   KV_FP8_ROPE: "0"
   DSPARK_TOKENS: "5"
@@ -108,7 +109,7 @@ env:
 defaults:
   port: 8000
   tensor_parallel: 1
-  max_model_len: 262144
+  max_model_len: 196608
   served_model_name: deepseek-v4-flash-0731-abliterated-exl3-tp1
 
 # The entrypoint (MiaAI's patched entrypoint-256k.sh, installed by the mod) verifies the TP1
