@@ -4,7 +4,7 @@
 ## Session Learnings (auto-updated by handoff)
 
 ### Implicit Rules
-- spark-forge registry clones LOCAL main (file://); after committing on develop, fast-forward local main (never push main) then sparkrun registry update spark-forge
+- spark-forge registry clones LOCAL main (file://); commit and push develop, merge to main (local and origin) when the user asks, then sparkrun registry update spark-forge
 - Worker gx10-spark: mgmt 10.10.20.11 is on Wi-Fi; copy data over CX7 10.100.144.1 (one /24 per port since 2026-12-05)
 - Gateway: spark-loader on 0.0.0.0:4000 in front of LiteLLM (sparkrun-proxy.service), which also listens on 0.0.0.0:4001 since 2026-12-18 (UV_PYTHON=3.13 drop-in); SparkRoute off; auto-alias timer disabled
 - Embedder :8000 + reranker :8001 run OUTSIDE sparkrun (docker compose `spark-pinned` on gb10) because sparkrun 0.4.2 reserves a whole GPU per workload

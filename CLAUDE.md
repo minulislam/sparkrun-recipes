@@ -49,7 +49,7 @@ section on each node (copy it to the worker first).
 - **Recipe → registry.** `~/.config/sparkrun/registries.yaml` defines
   `spark-forge` as `file:///home/devops/workspace/sparkrun-recipes`, subpath
   `recipes`. sparkrun keeps a clone of local `main` at
-  `~/.cache/sparkrun/registries/spark-forge`. The working tree is often on
+  `~/.cache/sparkrun/registries/spark-forge`. The working tree stays on
   `develop`, so a commit there is invisible to sparkrun until it reaches `main`.
   Check `git branch --show-current` before committing.
 - **Registry → gateway.** Since 2026-12-09 `proxy.gateway: litellm` in
@@ -77,8 +77,11 @@ section on each node (copy it to the worker first).
 
 - **Registry is a clone of local `main`.** A recipe change is invisible to
   sparkrun until it is committed to `main` and
-  `sparkrun registry update spark-forge` has run. There is no PR step. Commit
-  and push only when asked.
+  `sparkrun registry update spark-forge` has run.
+- **Work on `develop`.** Keep `develop` checked out, commit there and push it to
+  `origin`. When the user asks, open a PR or merge `develop` into `main`, push
+  `main`, and leave both branches at the same commit. Worktree branches merge into
+  `develop`, never straight into `main`.
 - **Search before writing a recipe.** Run `sparkrun registry update`, then
   `sparkrun recipe search` across every registry. If upstream has one, copy it
   with an attribution header and change only what this pair needs.
@@ -167,7 +170,7 @@ section on each node (copy it to the worker first).
 ## Session Learnings (auto-updated by handoff)
 
 ### Implicit Rules
-- spark-forge registry clones LOCAL main (file://); after committing on develop, fast-forward local main (never push main) then sparkrun registry update spark-forge
+- spark-forge registry clones LOCAL main (file://); commit and push develop, merge to main (local and origin) when the user asks, then sparkrun registry update spark-forge
 - Worker gx10-spark: mgmt 10.10.20.11 is on Wi-Fi; copy data over CX7 10.100.144.1 (one /24 per port since 2026-12-05)
 - Gateway: spark-loader on 0.0.0.0:4000 in front of LiteLLM (sparkrun-proxy.service), which also listens on 0.0.0.0:4001 since 2026-12-18 (UV_PYTHON=3.13 drop-in); SparkRoute off; auto-alias timer disabled
 - Embedder :8000 + reranker :8001 run OUTSIDE sparkrun (docker compose `spark-pinned` on gb10) because sparkrun 0.4.2 reserves a whole GPU per workload
