@@ -1,0 +1,27 @@
+{
+ "label": "stock-nvfp4-fp8-attn-dflash",
+ "model": "qwen4-35b-a3b-stock-nvfp4-fp8-attn-tp1",
+ "max_model_len": 1048576,
+ "ttft_s": 0.081,
+ "decode_c1": 70.3,
+ "prefill_tok": 4511,
+ "prefill_tps": 5569.0,
+ "agg8_tps": 240.1,
+ "decode_c1_code": 120.0,
+ "agg8_code_tps": 414.1,
+ "spec": {
+  "drafts": 2362.0,
+  "draft_tokens": 16534.0,
+  "accepted_tokens": 3860.0,
+  "verified_tokens": 16534.0,
+  "accepted_per_draft": 1.63
+ },
+ "needle": {
+  "prompt_tokens": 899479,
+  "seconds": 200,
+  "passed": true,
+  "answer": "81277442",
+  "key": "81277442"
+ },
+ "alive_after_needle": true
+}

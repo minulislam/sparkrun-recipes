@@ -3,7 +3,9 @@
 Usage: python3 abbench.py <base_url> <label> <out.json> [needle_tokens]
 Method mirrors benchmarks/BENCHMARKS-2026-07-18.md: 3 streamed 320-token generations
 (median TTFT / decode), one ~3k-token prefill probe, 8 concurrent 256-token requests,
-temperature 0. Adds a centre-depth passkey at needle_tokens and a post-needle liveness check.
+temperature 0. The c1 and 8-way runs repeat on a code prompt (`*_code`), because speculative
+decoding accepts more drafts on code than on prose; `spec` holds the draft counters when the
+server drafts. Adds a centre-depth passkey at needle_tokens and a post-needle liveness check.
 """
 import json, sys, time, statistics, threading, urllib.request, random
 
@@ -55,13 +57,28 @@ filler = " ".join(f"Item {i}: the quick brown fox jumps over the lazy dog near r
 pf = stream(filler + "\nSummarise in one word.", 1)
 res["prefill_tok"] = pf["prompt"]; res["prefill_tps"] = round(pf["prompt"] / pf["ttft"], 0)
 
-outs = []
-def worker():
-    outs.append(stream("Write a long story about a lighthouse keeper.", 256))
-t0 = time.time()
-ths = [threading.Thread(target=worker) for _ in range(8)]
-[t.start() for t in ths]; [t.join() for t in ths]
-res["agg8_tps"] = round(sum(o["n"] for o in outs) / (time.time() - t0), 1)
+def eight(prompt):
+    outs = []
+    t0 = time.time()
+    ths = [threading.Thread(target=lambda: outs.append(stream(prompt, 256))) for _ in range(8)]
+    [t.start() for t in ths]; [t.join() for t in ths]
+    return round(sum(o["n"] for o in outs) / (time.time() - t0), 1)
+
+res["agg8_tps"] = eight("Write a long story about a lighthouse keeper.")
+
+CODE = "Write a Python module implementing an LRU cache with TTL support, type hints, docstrings and unit tests."
+res["decode_c1_code"] = round(statistics.median(stream(CODE, 320)["decode"] for _ in range(3)), 1)
+res["agg8_code_tps"] = eight(CODE)
+
+def spec_counters():
+    out = {}
+    for line in urllib.request.urlopen(BASE + "/metrics", timeout=60).read().decode().splitlines():
+        if line.startswith("vllm:spec_decode_num_") and "_total{" in line and "per_pos" not in line:
+            out[line.split("vllm:spec_decode_num_")[1].split("_total{")[0]] = float(line.rsplit(" ", 1)[1])
+    return out
+
+if (sc := spec_counters()).get("drafts"):
+    res["spec"] = {**sc, "accepted_per_draft": round(sc["accepted_tokens"] / sc["drafts"], 2)}
 
 if NEEDLE:
     key = str(random.randint(10_000_000, 99_999_999))

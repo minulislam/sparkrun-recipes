@@ -1,0 +1,10 @@
+{
+ "label": "baseline-uncensored-nvfp4-tp1",
+ "model": "qwen4-35b-a3b-uncensored-nvfp4-tp1",
+ "max_model_len": 1048576,
+ "ttft_s": 0.115,
+ "decode_c1": 31.6,
+ "prefill_tok": 4511,
+ "prefill_tps": 5068.0,
+ "agg8_tps": 103.5
+}

@@ -1,0 +1,20 @@
+{
+ "label": "baseline-gx10",
+ "model": "bench-qwen4-baseline",
+ "max_model_len": 1048576,
+ "ttft_s": 0.067,
+ "decode_c1": 37.4,
+ "prefill_tok": 4511,
+ "prefill_tps": 5493.0,
+ "agg8_tps": 198.4,
+ "decode_c1_code": 37.5,
+ "agg8_code_tps": 192.5,
+ "needle": {
+  "prompt_tokens": 899479,
+  "seconds": 218,
+  "passed": true,
+  "answer": "59873555",
+  "key": "59873555"
+ },
+ "alive_after_needle": true
+}

@@ -1,0 +1,95 @@
+# >>> VERIFIED + BENCHMARKED 2026-12-21 on gx10-solo: 70.3 tok/s c=1 and 240.1 aggregate c=8 on
+# >>>   prose, 120.0 and 414.1 on code. TTFT 0.081 s, prefill 5,569 tok/s, passkey found in
+# >>>   899,479 tokens. Ready in 341 s; KV 3,425,216 tokens (3.27x native context).
+# >>>   Maths and tool call correct. Image input not tested. Evidence: benchmarks/QWEN4-35B-A3B-DFLASH-2026-12-21.md.
+# Source: github.com/Djordje-Stojanovic/dgx-spark-inferencetune (MIT) at commit b3db9795,
+#   qwen4-35b-a3b/qwen4-35b-a3b.yaml; forum thread
+#   forums.developer.nvidia.com/t/391368 (reported 100.2 tok/s c1, 284.2 c10, 85.0 @ 100K).
+# Changes for this pair: the three vLLM patches are baked into a local image
+#   (images/qwen4-3patch/, base myllmbox/qwen4-35b-a3b-vllm@sha256:0ce8fa44, vLLM f247de72,
+#   the same commit as vllm/vllm-openai:qwen4) instead of applied at boot, so boots stay
+#   offline; served name follows NAMING.md; max_model_len raised to the native 1,048,576.
+recipe_version: "2"
+model: kenwaylabs/Qwen4-35B-A3B-NVFP4-FP8-Attn
+model_revision: 629eca1696ea76aa640a5aee0b5cd9945480eccf
+runtime: vllm
+container: spark-forge/vllm-qwen4-3patch:b3db9795
+min_nodes: 1
+max_nodes: 1
+
+executor_config:
+  entrypoint: ""
+  shm_size: 32gb
+
+readiness:
+  port_timeout_s: 1800
+  health_timeout_s: 1800
+  inference_timeout_s: 600
+
+metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text, image, video], output: [text]}
+  best_for: [agents, tools, reasoning, coding]
+  traits: [nvfp4, dflash2, single-node]
+  status: benchmarked
+  description: >-
+    Qwen4 35B A3B stock (Kenway NVFP4 Marlin experts, block-FP8 dense/attention) with
+    DFlash2 K=7 and three vLLM patches (QSA ring alignment, sync-free K=7, split128 dense).
+  maintainer: Djordje Stojanovic (recipe) / kenwaylabs (model) / RadixArk (drafter) — adapted for this cluster
+  model_dtype: nvfp4
+
+env:
+  W5_DENSE_SPLIT: "128"
+  W5_NO_DEPTH_OBSERVE: "1"
+  VLLM_ENGINE_READY_TIMEOUT_S: "1800"
+  VLLM_MARLIN_USE_ATOMIC_ADD: "0"
+  TORCH_CUDA_ARCH_LIST: "12.1a"
+  FLASHINFER_CUDA_ARCH_LIST: "12.1a"
+  PYTORCH_CUDA_ALLOC_CONF: "expandable_segments:True"
+  MALLOC_MMAP_THRESHOLD_: "65536"
+  MALLOC_TRIM_THRESHOLD_: "131072"
+  VLLM_USE_RUST_FRONTEND: "1"
+  MBX_DEPTH_MODE: "off"
+  MBX_DEPTH_SYNCFREE: "1"
+  MBX_DFLASH_DRAFT_HEAD: "nvfp4"
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.75
+  max_model_len: 1048576
+  max_num_seqs: 16
+  max_num_batched_tokens: 32768
+  kv_cache_dtype: fp8
+  served_model_name: qwen4-35b-a3b-stock-nvfp4-fp8-attn-tp1
+
+command: |
+  taskset -c 5-9,15-19 vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --trust-remote-code \
+    --tensor-parallel-size {tensor_parallel} \
+    --moe-backend marlin \
+    --kv-cache-dtype {kv_cache_dtype} \
+    --attention-config.indexer_kv_dtype fp8 \
+    --engram-config '{"cpu_offload":false,"disk_offload":false}' \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --max-num-batched-tokens {max_num_batched_tokens} \
+    --max-model-len {max_model_len} \
+    --max-num-seqs {max_num_seqs} \
+    --enable-chunked-prefill \
+    --enable-prefix-caching \
+    --disable-flashinfer-autotune \
+    --compilation-config '{"cudagraph_mode":"FULL_AND_PIECEWISE"}' \
+    --speculative-config '{"num_speculative_tokens": 7, "method": "dflash", "model": "RadixArk/Qwen4-35B-A3B-Dflash2", "revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7", "draft_sample_method": "probabilistic", "rejection_sample_method": "block", "kv_cache_dtype": "bfloat16", "quantization_config": {"targets": {"re:.*\\.mlp\\.(gate_up_proj|down_proj)$": "nvfp4_weight_only", "re:.*\\.fc$": "nvfp4_weight_only", "re:.*\\.self_attn\\.(qkv_proj|o_proj)$": "fp8_per_block"}}}' \
+    --tool-call-parser qwen4 \
+    --reasoning-parser qwen4 \
+    --enable-auto-tool-choice \
+    --override-generation-config '{"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0,"presence_penalty":0.0,"repetition_penalty":1.0}' \
+    --mamba-ssm-cache-dtype bfloat16 \
+    --block-size 2176

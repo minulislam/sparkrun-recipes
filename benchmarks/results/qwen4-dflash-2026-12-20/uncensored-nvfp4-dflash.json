@@ -1,0 +1,27 @@
+{
+ "label": "uncensored-nvfp4-dflash",
+ "model": "qwen4-35b-a3b-uncensored-nvfp4-dflash-tp1",
+ "max_model_len": 1048576,
+ "ttft_s": 0.054,
+ "decode_c1": 67.7,
+ "prefill_tok": 4511,
+ "prefill_tps": 5644.0,
+ "agg8_tps": 211.5,
+ "decode_c1_code": 112.1,
+ "agg8_code_tps": 429.9,
+ "spec": {
+  "drafts": 2337.0,
+  "draft_tokens": 16359.0,
+  "accepted_tokens": 3943.0,
+  "verified_tokens": 16359.0,
+  "accepted_per_draft": 1.69
+ },
+ "needle": {
+  "prompt_tokens": 899479,
+  "seconds": 209,
+  "passed": true,
+  "answer": "55881784",
+  "key": "55881784"
+ },
+ "alive_after_needle": true
+}

@@ -1475,3 +1475,17 @@ Both nodes emptied by the user for the test window.
 - `openwiki/` held an interrupted local `openwiki init` from 2026-12-10 that would have
   deleted 3,593 lines of the committed wiki; it was stashed, not committed. The nightly
   `openwiki-update.yml` job owns regeneration.
+
+## 2026-12-21: Qwen4 with DFlash2, stock and uncensored
+
+- Added and benchmarked rows 77 (`qwen4-35b-a3b-stock-nvfp4-fp8-attn-tp1`) and 78
+  (`qwen4-35b-a3b-uncensored-nvfp4-dflash-tp1`), from Djordje Stojanovic's recipe in NVIDIA forum
+  thread 391368. Uncensored: 67.7 tok/s c=1 on prose and 112.1 on code, against 37.4 and 37.5 for
+  row 72 on the same node. c=8 prose gains only 7%. Report: `benchmarks/QWEN4-35B-A3B-DFLASH-2026-12-21.md`.
+- The three vLLM patches are baked into `spark-forge/vllm-qwen4-3patch:b3db9795`
+  (`images/qwen4-3patch/`), because upstream's boot-time `apply.sh` needs apt.
+- Ran on the idle worker instead of the head: the head's row 72 was serving gateway clients. A
+  first attempt on the head on 2026-12-20 stopped that model, probably cut off a live request, and
+  then lost to spark-loader, which relaunched it at once (`ResourceBusy` from a live process).
+- Copied the image, the Kenway weights and the RadixArk drafter to the worker. The worker was left
+  empty and the head still serves row 72. Neither new recipe is in the spark-loader catalog.
