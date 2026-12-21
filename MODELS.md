@@ -60,8 +60,8 @@ Legend: **H** = complete on head, **W** = complete on worker.
 | `alesha-pro/GLM-5.3-Flash-abliterated-exl3-2.05bpw` | H W | 79.4 | `glm-5.3-flash-abliterated-exl3-tp1` (UNFIT: mul1 codebook; candidate for deletion, user's call) |
 | `DevelopingDad/Qwen3.8-Flash-Next-FP4-Local-Abliterated` | W | 95.2 | `qwen3.8-flash-next-abliterated-fp4-tp1` (downloaded 2026-11-18, rev fe8c47f) |
 | `jnjn/Qwen4-35B-A3B-Spark-UC-NVFP4` | H W | 41.8 | `qwen4-35b-a3b-uncensored-nvfp4-tp1`, `qwen4-35b-a3b-uncensored-nvfp4-dflash-tp1` (v0.2 rev `7eab17d`; VERIFIED 2026-12-11 and 2026-12-21; 11/11 shards also on NAS) |
-| `kenwaylabs/Qwen4-35B-A3B-NVFP4-FP8-Attn` | H W | 43 | `qwen4-35b-a3b-stock-nvfp4-fp8-attn-tp1` (rev `629eca1`; worker copy over CX7 2026-12-21, SHA-256 checked; VERIFIED on W 2026-12-21; not on NAS) |
-| `RadixArk/Qwen4-35B-A3B-Dflash2` | H W | 0.75 | DFlash2 drafter for both Qwen4 DFlash recipes (rev `cb9d9b2`; not on NAS) |
+| `kenwaylabs/Qwen4-35B-A3B-NVFP4-FP8-Attn` | H W | 43 | `qwen4-35b-a3b-stock-nvfp4-fp8-attn-tp1` (rev `629eca1`; worker copy over CX7 2026-12-21, SHA-256 checked; VERIFIED on W 2026-12-21; NAS copy 2026-12-21, SHA-256 checked) |
+| `RadixArk/Qwen4-35B-A3B-Dflash2` | H W | 0.75 | DFlash2 drafter for both Qwen4 DFlash recipes (rev `cb9d9b2`; NAS copy 2026-12-21, SHA-256 checked) |
 | `poolside/Laguna-S-2.1-NVFP4` | H+W | 92.9 | `laguna-s-2.1-stock-nvfp4-tp1`, `laguna-s-2.1-stock-nvfp4-tp2` (worker copy over CX7 2026-12-10: 61 files match the head by path and size; pinned on the worker) |
 | `AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-NVFP4` | H+W | 25.8 | `qwen3.6-27b-aeon-ultimate-uncensored-nvfp4-tp1`, `qwen3.6-27b-aeon-ultimate-uncensored-colocate-nvfp4-tp1` |
 | `orcarouter/Qwen3.8-27B-Uncensored-NVFP4` | H | 23.0 | `qwen3.8-27b-uncensored-nvfp4-tp1` |
