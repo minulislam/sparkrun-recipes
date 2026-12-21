@@ -61,6 +61,7 @@ Legend: **H** = complete on head, **W** = complete on worker.
 | `DevelopingDad/Qwen3.8-Flash-Next-FP4-Local-Abliterated` | W | 95.2 | `qwen3.8-flash-next-abliterated-fp4-tp1` (downloaded 2026-11-18, rev fe8c47f) |
 | `jnjn/Qwen4-35B-A3B-Spark-UC-NVFP4` | H W | 41.8 | `qwen4-35b-a3b-uncensored-nvfp4-tp1`, `qwen4-35b-a3b-uncensored-nvfp4-dflash-tp1` (v0.2 rev `7eab17d`; VERIFIED 2026-12-11 and 2026-12-21; 11/11 shards also on NAS) |
 | `kenwaylabs/Qwen4-35B-A3B-NVFP4-FP8-Attn` | H W | 43 | `qwen4-35b-a3b-stock-nvfp4-fp8-attn-tp1` (rev `629eca1`; worker copy over CX7 2026-12-21, SHA-256 checked; VERIFIED on W 2026-12-21; NAS copy 2026-12-21, SHA-256 checked) |
+| `thinkingmachines/Inkling-2-Mini` | H | 18.8 | `inkling-2-mini-stock-nvfp4-tp1` (rev `5703cc2`; drafter included; VERIFIED 2026-12-21; NAS copy 2026-12-21, SHA-256 checked) |
 | `RadixArk/Qwen4-35B-A3B-Dflash2` | H W | 0.75 | DFlash2 drafter for both Qwen4 DFlash recipes (rev `cb9d9b2`; NAS copy 2026-12-21, SHA-256 checked) |
 | `poolside/Laguna-S-2.1-NVFP4` | H+W | 92.9 | `laguna-s-2.1-stock-nvfp4-tp1`, `laguna-s-2.1-stock-nvfp4-tp2` (worker copy over CX7 2026-12-10: 61 files match the head by path and size; pinned on the worker) |
 | `AEON-7/Qwen3.6-27B-AEON-Ultimate-Uncensored-NVFP4` | H+W | 25.8 | `qwen3.6-27b-aeon-ultimate-uncensored-nvfp4-tp1`, `qwen3.6-27b-aeon-ultimate-uncensored-colocate-nvfp4-tp1` |
@@ -178,7 +179,7 @@ worker 1.5 TiB.
   after: 538 GiB. The kept checkpoint was copied to the worker the same day (see HISTORY.md).
 - Config-only stubs (head): `nvidia/DeepSeek-V4-Flash-NVFP4`, `deepseek-ai/DeepSeek-V4-Flash`,
   `deepseek-ai/DeepSeek-V4.1-Flash`, `deepseek-ai/DeepSeek-V4-Flash-Vision-Exp`,
-  `thinkingmachines/Inkling-2-Mini`, `turboderp/GLM-5.3-Flash-exl3`,
+  `turboderp/GLM-5.3-Flash-exl3`,
   `nvidia/GLM-5.3-Flash-FP4-Local`, `local-inference-lab/GLM-5.3-Flash-NVFP4`.
 
 To restore the GLM NVFP4 recipes, copy both repos back from the NAS to both nodes, re-add the

@@ -91,7 +91,7 @@ if NEEDLE:
     half = reps // 2
     text = unit * half + f"\nThe pass key is {key}. Remember it.\n" + unit * (reps - half)
     body = {"model": MODEL, "messages": [{"role": "user", "content": text + "\nWhat is the pass key? Reply with the number only."}],
-            "max_tokens": 32, "temperature": 0, **NOTHINK}
+            "max_tokens": 2000, "temperature": 0, **NOTHINK}
     t0 = time.time()
     try:
         r = json.load(post("/v1/chat/completions", body))

@@ -1,0 +1,56 @@
+{
+ "label": "inkling-2-mini-dspark",
+ "model": "inkling-2-mini-stock-nvfp4-tp1",
+ "max_model_len": 1048576,
+ "method": "512 output tokens (c=1) or 256 (c=8), streamed, ignore_eos, one run per cell, started only with no other request on the engine; thinking left on",
+ "idle": {
+  "prose_c1_t1.0": {
+   "ttft_s": 0.158,
+   "decode": 32.9
+  },
+  "prose_c1_t0": {
+   "ttft_s": 0.168,
+   "decode": 37.2
+  },
+  "code_c1_t1.0": {
+   "ttft_s": 0.173,
+   "decode": 49.9
+  },
+  "code_c1_t0": {
+   "ttft_s": 0.186,
+   "decode": 62.1
+  },
+  "prose_c8_t1.0": {
+   "ttft_s": 0.351,
+   "agg": 130.8
+  },
+  "code_c8_t1.0": {
+   "ttft_s": 2.907,
+   "agg": 135.3
+  }
+ },
+ "native_ab_bench_with_live_traffic": {
+  "ttft_s": 0.308,
+  "decode_c1": 23.6,
+  "prefill_tok": 4422,
+  "prefill_tps": 1074.0,
+  "agg8_tps": 151.5,
+  "decode_c1_code": 53.6,
+  "agg8_code_tps": 160.1,
+  "spec": {
+   "drafts": 3392.0,
+   "draft_tokens": 23744.0,
+   "accepted_tokens": 5745.0,
+   "verified_tokens": 23744.0,
+   "accepted_per_draft": 1.69
+  }
+ },
+ "needle": {
+  "prompt_tokens": 899466,
+  "first_run_seconds": 1254,
+  "first_run": "empty answer: the 32-token limit went to reasoning",
+  "replay_from_prefix_cache_seconds": 15,
+  "replay_max_tokens": 2000,
+  "passed": true
+ }
+}

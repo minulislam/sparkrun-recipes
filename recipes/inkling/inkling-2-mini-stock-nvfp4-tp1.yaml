@@ -1,0 +1,75 @@
+# >>> VERIFIED + BENCHMARKED 2026-12-21 on gb10-solo: 32.9 tok/s c=1 on prose, 49.9 on code (37.2 and
+# >>>   62.1 at temperature 0); c=8 130.8 and 135.3 aggregate. Ready in 351 s; KV 1,575,087 tokens
+# >>>   (1.5x native context). Maths, tool call with result, red image and executed code correct.
+# >>>   Passkey found in 899,466 tokens; that cold prefill took 1,254 s with live traffic beside it.
+# >>>   Evidence: benchmarks/results/inkling-2-mini-2026-12-21/.
+# Settings: the vLLM recipe's dgx_spark_gb10 profile (recipes.vllm.ai/thinkingmachines/Inkling-2-Mini,
+#   fetched 2026-12-21): TP1, reasoning parser inkling, bundled DSpark drafter K=7, probabilistic drafts.
+# Changed for this pair: native 1M context instead of 262144, with FP8 KV to pay for it (a looped
+#   model keeps 48 KV caches); tool calling on; util 0.60 leaves room for the embedder and reranker.
+# Image: spark-arena nightly (vLLM 0.35.0rc1.dev58), already on disk; Inkling 2 is in no vLLM release.
+# Known quirk: greedy (temperature 0) requests can loop in the reasoning. Give agents
+#   max_tokens of 16k or more and keep the default temperature of 1.0.
+# Faster option, not used: the DFlash2 drafter needs patched vLLM files (runtimenotes.com, 101 tok/s).
+recipe_version: "2"
+model: thinkingmachines/Inkling-2-Mini
+model_revision: 5703cc202c340ac1bfcaa761345d5fd4cfc1d21c
+runtime: vllm
+container: ghcr.io/spark-arena/dgx-vllm-eugr-nightly:2026120902
+min_nodes: 1
+max_nodes: 1
+
+executor_config:
+  entrypoint: ""
+  shm_size: 32gb
+
+readiness:
+  port_timeout_s: 1800
+  health_timeout_s: 1800
+  inference_timeout_s: 600
+
+metadata:
+  category: chat
+  context: 1048576
+  context_max: 1048576
+  modalities: {input: [text, image], output: [text]}
+  best_for: [agents, tools, reasoning, coding]
+  traits: [nvfp4, dspark, looped, single-node]
+  status: benchmarked
+  description: >-
+    Inkling 2 Mini, a 26B looped MoE for reasoning and agentic coding, with its
+    bundled DSpark drafter on one DGX Spark.
+  maintainer: thinkingmachines (model) / vLLM recipes (settings) — adapted for this cluster
+  model_dtype: nvfp4
+
+env:
+  VLLM_ENGINE_READY_TIMEOUT_S: "1800"
+
+defaults:
+  host: 0.0.0.0
+  port: 8000
+  tensor_parallel: 1
+  gpu_memory_utilization: 0.60
+  max_model_len: 1048576
+  max_num_seqs: 16
+  max_num_batched_tokens: 8192
+  kv_cache_dtype: fp8
+  served_model_name: inkling-2-mini-stock-nvfp4-tp1
+
+command: |
+  vllm serve {model} \
+    --revision {model_revision} \
+    --served-model-name {served_model_name} \
+    --host {host} \
+    --port {port} \
+    --tensor-parallel-size {tensor_parallel} \
+    --gpu-memory-utilization {gpu_memory_utilization} \
+    --max-model-len {max_model_len} \
+    --max-num-seqs {max_num_seqs} \
+    --max-num-batched-tokens {max_num_batched_tokens} \
+    --kv-cache-dtype {kv_cache_dtype} \
+    --enable-prefix-caching \
+    --reasoning-parser inkling \
+    --tool-call-parser inkling \
+    --enable-auto-tool-choice \
+    --speculative-config '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"probabilistic"}'

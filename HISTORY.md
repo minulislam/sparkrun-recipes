@@ -1489,3 +1489,16 @@ Both nodes emptied by the user for the test window.
   then lost to spark-loader, which relaunched it at once (`ResourceBusy` from a live process).
 - Copied the image, the Kenway weights and the RadixArk drafter to the worker. The worker was left
   empty and the head still serves row 72. Neither new recipe is in the spark-loader catalog.
+
+## 2026-12-21: DFlash went live, Inkling 2 Mini on the head
+
+- Row 78 (`qwen4-35b-a3b-uncensored-nvfp4-dflash-tp1`) now serves chat from gx10 and row 72 is stopped.
+  The spark-loader catalog entry for row 72 was replaced by row 78, and `proxy.yaml` aliases the old
+  name to the new one, so clients that ask for row 72 keep working.
+- Added row 79 (`inkling-2-mini-stock-nvfp4-tp1`) and launched it on gb10. The local
+  `thinkingmachines/Inkling-2-Mini` was a config-only stub, so the 20.2 GB were downloaded.
+- The official `@official/inkling-2-mini-tp1-flare` was not used: it needs sparkrun 0.4.4 and the Flare plugin.
+- The `default` pool now holds both models, so gateway traffic reaches Inkling. That skewed the first
+  benchmark; the numbers in INDEX were taken with the engine otherwise idle.
+- `native_ab_bench.py`: passkey answer limit raised from 32 to 2000 tokens. Inkling ignores the
+  no-thinking flags and spent all 32 on reasoning, which looked like a recall failure.
