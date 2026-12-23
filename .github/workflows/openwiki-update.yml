@@ -1,9 +1,10 @@
 name: OpenWiki Update
 
 on:
+  # Manual runs only. The daily schedule ("0 8 * * *") is off until the
+  # OPENAI_COMPATIBLE_API_KEY secret and OPENAI_COMPATIBLE_BASE_URL variable
+  # are set; put it back here once they are.
   workflow_dispatch:
-  schedule:
-    - cron: "0 8 * * *"
 
 permissions:
   contents: write
