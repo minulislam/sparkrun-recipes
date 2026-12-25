@@ -1,9 +1,10 @@
 name: OpenWiki Update
 
 on:
+  # Manual runs only. The daily schedule ("0 8 * * *") is off until the
+  # OPENAI_COMPATIBLE_API_KEY secret and OPENAI_COMPATIBLE_BASE_URL variable
+  # are set; put it back here once they are.
   workflow_dispatch:
-  schedule:
-    - cron: "0 8 * * *"
 
 permissions:
   contents: write
@@ -20,6 +21,30 @@ jobs:
           # commit it last documented; a shallow clone hides that commit and the
           # update runs against an empty change summary.
           fetch-depth: 0
+
+      - name: Check OpenWiki credentials
+        id: credentials
+        # Without these, openwiki exits within seconds with "OPENAI_COMPATIBLE_API_KEY
+        # is required for non-interactive runs". Fail here instead, naming exactly
+        # what to set, and skip the install, run and pull request steps.
+        # The base URL must be reachable from GitHub-hosted runners.
+        env:
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.OPENAI_COMPATIBLE_API_KEY }}
+          OPENAI_COMPATIBLE_BASE_URL: ${{ vars.OPENAI_COMPATIBLE_BASE_URL }}
+        run: |
+          missing=()
+          if [ -z "$OPENAI_COMPATIBLE_API_KEY" ]; then
+            missing+=("secret OPENAI_COMPATIBLE_API_KEY")
+          fi
+          if [ -z "$OPENAI_COMPATIBLE_BASE_URL" ]; then
+            missing+=("variable OPENAI_COMPATIBLE_BASE_URL")
+          fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            for item in "${missing[@]}"; do
+              echo "::error title=OpenWiki not configured::Repository Actions $item is not set (Settings > Secrets and variables > Actions)."
+            done
+            exit 1
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -49,12 +74,12 @@ jobs:
           LANGCHAIN_TRACING_V2: "true"
 
       - name: Remove transient OpenWiki run state
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.credentials.outcome == 'success' }}
         run: rm -f -- openwiki/.run.json
 
       - name: List OpenWiki update paths
         id: paths
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.credentials.outcome == 'success' }}
         # CLAUDE.md is listed only when present: git add fails on a missing path
         # and then stages nothing.
         run: |
@@ -64,7 +89,7 @@ jobs:
 
       - name: Create OpenWiki update pull request
         id: create-pr
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.credentials.outcome == 'success' }}
         uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
         with:
           add-paths: ${{ steps.paths.outputs.list }}
