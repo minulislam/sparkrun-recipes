@@ -20,10 +20,19 @@ function resolveDir() {
     if (process.env && process.env.SPARKRUN_RECIPES_DIR) return process.env.SPARKRUN_RECIPES_DIR
     if (typeof process.cwd === 'function') return process.cwd()
   }
-  return '/home/devops/workspace/code'
+  return '/home/devops/workspace/sparkrun-recipes'
 }
 
 const DIR = resolveDir()
+
+// Values that reach a shell. Recipe files come from an agent and recipe fields
+// from YAML anyone can edit, so both are checked before any command uses them.
+const SAFE_FIELD_PATTERNS = {
+  recipeFile: /^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9._/-]*\.ya?ml$/,
+  hfRepo: '^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*(:[A-Za-z0-9._-]+)?$', // optional :quant for GGUF
+  container: '^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?(@sha256:[0-9a-f]{64})?$',
+  revision: '^[0-9a-f]{40}$',
+}
 
 const SAFETY = `
 SAFETY RULES (absolute):
@@ -82,6 +91,9 @@ if (!host) throw new Error('host-facts agent failed — cannot validate without 
 if (!host.recipeFiles || host.recipeFiles.length === 0) {
   return { error: `No recipe YAMLs (with model: + runtime: keys) found in ${DIR}` }
 }
+const rejectedFiles = host.recipeFiles.filter((f) => !SAFE_FIELD_PATTERNS.recipeFile.test(f))
+host.recipeFiles = host.recipeFiles.filter((f) => SAFE_FIELD_PATTERNS.recipeFile.test(f))
+if (rejectedFiles.length) log(`WARNING: ${rejectedFiles.length} discovered path(s) refused as unsafe for a shell: ${JSON.stringify(rejectedFiles)}`)
 log(`Host ${host.hostname} (${host.gpu}, ${host.memGB} GB) — ${host.recipeFiles.length} recipes to validate`)
 
 const RECIPE_SCHEMA = {
@@ -133,6 +145,14 @@ ${SAFETY}
 LIVE HOST FACTS (already verified, trust these over anything written in the recipe):
 ${JSON.stringify(host, null, 2)}
 
+FIELD SAFETY (do this before any other command): read the recipe's fields with
+  python3 -c 'import json,sys,yaml; print(json.dumps(yaml.safe_load(open(sys.argv[1]))))' ${DIR}/${file}
+and check every value you will put in a command against these patterns (Python re.fullmatch):
+  model ids (model:, any drafter repo): ${SAFE_FIELD_PATTERNS.hfRepo}
+  container: ${SAFE_FIELD_PATTERNS.container}
+  model_revision: ${SAFE_FIELD_PATTERNS.revision}
+A value that does not match never goes into a shell command: skip the check that needs it and report a blocker issue "unsafe recipe field <name>" quoting the value. Pass values as single-quoted arguments.
+
 Checks to perform (all of them):
 1. Read the full recipe file.
 2. Run: sparkrun recipe validate ${DIR}/${file}
@@ -165,23 +185,34 @@ Host facts for reference: ${JSON.stringify(host)}
 
 refuted=true if the issue does not hold up (wrong, already fixed, or based on a misread). refuted=false only if you reproduced the evidence yourself. If real but mis-ranked, set correctedSeverity.`,
           { schema: VERDICT_SCHEMA, label: `verify:${file}`, phase: 'Verify' }
-        ).then((v) => ({
-          ...issue,
-          refuted: v ? v.refuted : null,
-          verifyReason: v ? v.reason : 'verifier unavailable — treating as unconfirmed',
-          severity: v && v.correctedSeverity ? v.correctedSeverity : issue.severity,
-        }))
+        )
+          .catch(() => null)
+          .then((v) => ({
+            ...issue,
+            refuted: v ? v.refuted : null,
+            verifyReason: v ? v.reason : 'verifier unavailable — treating as unconfirmed',
+            severity: v && v.correctedSeverity ? v.correctedSeverity : issue.severity,
+          }))
       )
     ).then((verified) => ({ ...report, issues: verified.filter(Boolean) }))
   }
 )
 
+// Every issue lands in exactly one bucket: confirmed, refuted, or unverified
+// (its verifier died or returned nothing). Unverified issues are never dropped.
+function tally(reports) {
+  const all = reports.flatMap((r) => (r.issues || []).map((i) => ({ recipe: r.recipe, ...i })))
+  return {
+    confirmed: all.filter((i) => i.refuted === false),
+    refutedCount: all.filter((i) => i.refuted === true).length,
+    unverified: all.filter((i) => i.refuted !== true && i.refuted !== false),
+  }
+}
+
 const reports = results.filter(Boolean)
-const confirmed = reports.flatMap((r) =>
-  (r.issues || []).filter((i) => i.refuted === false).map((i) => ({ recipe: r.recipe, ...i }))
-)
-const refutedCount = reports.reduce((n, r) => n + (r.issues || []).filter((i) => i.refuted === true).length, 0)
-log(`${reports.length}/${host.recipeFiles.length} recipes validated — ${confirmed.length} confirmed issues, ${refutedCount} refuted`)
+const { confirmed, refutedCount, unverified } = tally(reports)
+log(`${reports.length}/${host.recipeFiles.length} recipes validated — ${confirmed.length} confirmed issues, ${refutedCount} refuted, ${unverified.length} unverified`)
+if (unverified.length) log(`WARNING: ${unverified.length} issue(s) could not be verified — listed in unverifiedIssues, not confirmed and not refuted`)
 if (reports.length < host.recipeFiles.length) {
   log(`WARNING: ${host.recipeFiles.length - reports.length} recipe validator(s) died — their recipes are NOT certified`)
 }
@@ -204,6 +235,8 @@ ${SAFETY}
 The run claims to have validated these recipes: ${JSON.stringify(reports.map((r) => r.recipe))}
 Against host facts: ${JSON.stringify(host)}
 Confirmed issues: ${JSON.stringify(confirmed)}
+Unverified issues (verifier died): ${JSON.stringify(unverified)}
+Paths refused as unsafe: ${JSON.stringify(rejectedFiles)}
 
 Check for GAPS, with fresh commands where needed:
 1. Recursively find every recipe *.yaml/*.yml under ${DIR}/recipes if that directory exists (skip mods/), plus any sitting directly in ${DIR}; otherwise recurse ${DIR}. Any recipe file (has model: + runtime:) missing from the validated list?
@@ -218,5 +251,7 @@ return {
   reports,
   confirmedIssues: confirmed,
   refutedIssueCount: refutedCount,
+  unverifiedIssues: unverified,
+  rejectedFiles,
   audit: audit || { complete: false, gaps: ['audit agent unavailable'] },
 }
