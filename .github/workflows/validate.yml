@@ -52,6 +52,25 @@ jobs:
       - name: JS recipe discovery validator
         run: node scripts/validate-recipes.mjs
 
+      - name: Validator rule fixtures
+        run: |
+          set -uo pipefail
+          fail=0
+          for d in scripts/testdata/*/; do
+            check=$(basename "$d")
+            rc=0
+            out=$(node scripts/validate-recipes.mjs --strict --dir "$d") || rc=$?
+            echo "$out" | grep '^WARN' || true
+            found=$(echo "$out" | awk '/^WARN/ {print $2}' | sort -u | tr '\n' ' ')
+            if [ "$rc" -eq 1 ] && [ "$found" = "$check " ]; then
+              echo "ok fixture $check fails its check"
+            else
+              echo "FAIL fixture $check: exit $rc, checks reported: [$found]"
+              fail=1
+            fi
+          done
+          exit "$fail"
+
       - name: Python syntax
         run: python3 -m compileall -q -x '/(\.git|openwiki)/' .
 

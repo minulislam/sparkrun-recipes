@@ -1,0 +1,16 @@
+recipe_version: "2"
+model: example/Model
+model_revision: 0123456789abcdef0123456789abcdef01234567
+runtime: vllm
+container: vllm/vllm-openai:v0.24.0
+
+metadata:
+  status: lints
+
+defaults:
+  port: 8000
+  gpu_memory_utilization: 0.8
+
+command: |
+  vllm serve {model} \
+    --gpu-memory-utilization {gpu_memory_utilization}

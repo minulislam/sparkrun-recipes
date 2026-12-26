@@ -1502,3 +1502,31 @@ Both nodes emptied by the user for the test window.
   benchmark; the numbers in INDEX were taken with the engine otherwise idle.
 - `native_ab_bench.py`: passkey answer limit raised from 32 to 2000 tokens. Inkling ignores the
   no-thinking flags and spent all 32 on reasoning, which looked like a recall failure.
+
+## 2026-12-27: CI on Node 26; validator rule checks (modernization Phase 1)
+
+- `validate.yml` runs on Node 26. checkout, setup-python and setup-node are pinned to commit SHAs
+  of v7.0.1, v7.1.0 and v7.2.0, and pyyaml to 6.0.5 (PR #16). The old v4/v5 tags ran on Node 20,
+  which GitHub was already forcing onto Node 24.
+- `scripts/validate-recipes.mjs` gained five rule checks: container-mutable, revision-not-passed,
+  mod-missing, gpu-mem-band and status-index. They print `WARN` lines but do not fail CI yet;
+  `--strict` makes them fail. Each check has a failing fixture under `scripts/testdata/`, and CI
+  step "Validator rule fixtures" proves every fixture fails its own check and no other.
+- First run on the tree: 17 findings, listed here and not fixed.
+  - **Ledger drift (status-index, 1):** `step-3.7-flash-stock-nvfp4-tp2` has `metadata.status: unfit`,
+    but its INDEX.md row 38 says "COHERENT BUT WEDGES" and never UNFIT. One of the two is wrong.
+  - **mod-missing (1):** `nemotron-3-nano-30b-a3b-stock-nvfp4-tp1` uses `mods/nemotron-nano`, which
+    resolves only through the external eugr registry (brief open question "External mod").
+  - **revision-not-passed (1):** `deepseek-v4-flash-0731-abliterated-exl3-tp1`, the same finding as
+    sparkrun's `unpinned-model-revision` warning. The recipe's own comment calls it a false positive.
+  - **gpu-mem-band (14):** outside 0.70-0.82 with no comment on the line: 0.9 in
+    `deepseek-v4-flash-stock-nvfp4-ep2-atlas`, `gemma-4-31b-stock-nvfp4-tp1`,
+    `hy3-stock-nvfp4-w4a16-tp2`, `ling-3.0-flash-stock-int4-tp1-sglang` and
+    `qwen3.8-27b-stock-nvfp4-radix-tp1-sglang`; 0.85 in `glm-5.3-flash-abliterated-exl3-tp2`,
+    `laguna-s-2.1-stock-nvfp4-tp1` and `leanstral-1.5-119b-a6b-stock-tp2`; 0.6
+    `inkling-2-mini-stock-nvfp4-tp1`; 0.55 `nemotron-3.5-bolt-74b-a9b-stock-24gb-tp1`; 0.52
+    `qwen4-35b-a3b-uncensored-nvfp4-tp1`; 0.4
+    `qwen3.6-27b-aeon-ultimate-uncensored-colocate-nvfp4-tp1`; 0.3 `qwen3-embedding-4b-tp1` and
+    `qwen3-reranker-4b-tp1`. Most are deliberate (KV pins, co-tenants, the pinned embedder pair),
+    but none says so on the line. A comment, or a value in the band, clears each one.
+  - container-mutable: none.
