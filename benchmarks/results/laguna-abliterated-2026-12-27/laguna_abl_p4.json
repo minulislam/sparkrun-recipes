@@ -1,0 +1,57 @@
+{
+ "label": "laguna_abl_p4",
+ "model": "laguna-s-2.1-abliterated-gguf-tp1-llama-cpp",
+ "slot_ctx": 262144,
+ "decode_sweep": [
+  {
+   "c": 1,
+   "ok": 1,
+   "errors": [],
+   "agg_tps": 32.2,
+   "per_req_decode": 33.9,
+   "max_ttft_s": 0.4,
+   "wall_s": 7.9
+  },
+  {
+   "c": 2,
+   "ok": 2,
+   "errors": [],
+   "agg_tps": 46.4,
+   "per_req_decode": 24.4,
+   "max_ttft_s": 0.6,
+   "wall_s": 11.0
+  },
+  {
+   "c": 4,
+   "ok": 4,
+   "errors": [],
+   "agg_tps": 70.0,
+   "per_req_decode": 18.6,
+   "max_ttft_s": 0.6,
+   "wall_s": 14.6
+  },
+  {
+   "c": 6,
+   "ok": 6,
+   "errors": [],
+   "agg_tps": 46.2,
+   "per_req_decode": 16.9,
+   "max_ttft_s": 18.2,
+   "wall_s": 33.2
+  }
+ ],
+ "four_x_30k": {
+  "c": 4,
+  "ok": 4,
+  "errors": [],
+  "agg_tps": 2.1,
+  "per_req_decode": 6.0,
+  "max_ttft_s": 114.5,
+  "wall_s": 120.0
+ },
+ "over_slot": {
+  "prompt_tokens_approx": 302144,
+  "result": "HTTP 400",
+  "body": "{\"error\":{\"code\":400,\"message\":\"request (302069 tokens) exceeds the available context size (262144 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":302069,\"n_ctx\":26214"
+ }
+}

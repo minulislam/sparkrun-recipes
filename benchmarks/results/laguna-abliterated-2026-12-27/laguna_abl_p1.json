@@ -1,0 +1,18 @@
+{
+ "label": "laguna_abl_p1",
+ "model": "laguna-s-2.1-abliterated-gguf-tp1-llama-cpp",
+ "max_model_len": null,
+ "ttft_s": 0.118,
+ "decode_c1": 34.3,
+ "prefill_tok": 4529,
+ "prefill_tps": 803.0,
+ "agg8_tps": 33.9,
+ "needle": {
+  "prompt_tokens": 899499,
+  "seconds": 5142,
+  "passed": true,
+  "answer": "11282116",
+  "key": "11282116"
+ },
+ "alive_after_needle": true
+}
