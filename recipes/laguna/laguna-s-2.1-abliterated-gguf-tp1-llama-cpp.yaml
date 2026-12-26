@@ -1,3 +1,10 @@
+# >>> BENCHMARKED 2026-12-27 on gx10-solo (worker, via --hosts 10.100.144.1). DEFAULT parallel 4 (user decision
+# >>>   2026-12-27): 4 requests at once, 262,144 tokens each (llama.cpp splits --ctx-size 1,048,576 across slots).
+# >>>   Total speed 32.2 / 46.4 / 70.0 tok/s at 1 / 2 / 4 requests; 6 requests queue (46.2). Four ~30k-token prompts
+# >>>   together all finish (last first token 115 s). A prompt over 262,144 tokens is refused (HTTP 400).
+# >>>   Memory is the same for any slot count: 104 GiB used, 14 GiB free. For ONE request with the full 1M window
+# >>>   launch with `-o parallel=1`: 34.3 tok/s, passkey PASS at 899,499 tokens (5,142 s to fill), engine alive.
+# >>>   Report: benchmarks/LAGUNA-ABLITERATED-CONCURRENCY-2026-12-27.md
 # >>> VERIFIED 2026-12-15 on gx10-solo: n_ctx_slot 1,048,576 (full native window), health ok 60 s
 # >>>   after launch, ~33 tok/s single stream (32.3-33.7 over 359-800 tokens), 99.3 GiB GPU in use.
 # >>>   Answered both refusal probes (lock picking, hotwiring) with step-by-step text.
@@ -33,8 +40,8 @@ metadata:
   modalities: {input: [text], output: [text]}
   best_for: [coding, agents, long-context]
   traits: [uncensored]
-  status: verified
-  description: "Laguna-S-2.1 Heretic (abliterated) GGUF i1-Q4_K_M via llama.cpp on one DGX Spark, native 1M context"
+  status: benchmarked
+  description: "Laguna-S-2.1 Heretic (abliterated) GGUF i1-Q4_K_M via llama.cpp on one DGX Spark, native 1M window split over 4 request slots (262k each); parallel=1 gives one 1M request"
   model_params: 117600000000
   model_dtype: q4_k_m
   quantization: gguf
@@ -46,7 +53,7 @@ defaults:
   tensor_parallel: 1
   n_gpu_layers: 999
   max_model_len: 1048576
-  parallel: 1
+  parallel: 4   # slots; each gets max_model_len / parallel tokens (262,144). `-o parallel=1` = one 1M request
   served_model_name: laguna-s-2.1-abliterated-gguf-tp1-llama-cpp
 
 command: |

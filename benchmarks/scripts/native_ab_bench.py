@@ -83,9 +83,9 @@ if (sc := spec_counters()).get("drafts"):
 if NEEDLE:
     key = str(random.randint(10_000_000, 99_999_999))
     unit = "The grass is green. The sky is blue. The sun is yellow. Here we go. There and back again. "
-    probe = get("/tokenize") if False else None
     # calibrate tokens per unit with the server tokenizer
-    tok = json.load(post("/tokenize", {"model": MODEL, "prompt": unit * 100}, 120))
+    # vLLM reads "prompt", llama-server reads "content"; each ignores the other key
+    tok = json.load(post("/tokenize", {"model": MODEL, "prompt": unit * 100, "content": unit * 100}, 120))
     per = tok.get("count", len(tok.get("tokens", []))) / 100
     reps = int((NEEDLE - 200) / per)
     half = reps // 2

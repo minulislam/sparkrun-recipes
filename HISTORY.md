@@ -1530,3 +1530,12 @@ Both nodes emptied by the user for the test window.
     `qwen3-reranker-4b-tp1`. Most are deliberate (KV pins, co-tenants, the pinned embedder pair),
     but none says so on the line. A comment, or a value in the band, clears each one.
   - container-mutable: none.
+
+## 2026-12-27: Laguna abliterated parallel 4 and 1M recall
+
+`laguna-s-2.1-abliterated-gguf-tp1-llama-cpp` run on gx10-solo (launched with `--hosts 10.100.144.1`; the
+worker's management address `10.10.20.11` was flapping on Wi-Fi). At `parallel 1` the full 1M window gave
+34.3 tok/s and a passkey PASS at 899,499 tokens (86 min to fill). At `parallel 4` (4 x 262,144) total speed
+was 70.0 tok/s at 4 requests (2.1x one); 6 requests queue; a 302k prompt is refused with HTTP 400; memory
+unchanged at 104 GiB. User decision: `parallel: 4` is now the recipe default, `-o parallel=1` for one 1M
+request. Report `benchmarks/LAGUNA-ABLITERATED-CONCURRENCY-2026-12-27.md`. The parallel-4 server was left running.

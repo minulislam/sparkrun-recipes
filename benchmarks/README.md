@@ -15,6 +15,7 @@ ones.
 | 2026-07-25 | [GITHUB-RECIPES-COMPARE-2026-07-25.md](GITHUB-RECIPES-COMPARE-2026-07-25.md) | Survey of GitHub sparkrun-recipe repos covering the same models (eugr/spark-vllm-docker, spark-arena community); per-model best-version verdicts and techniques adopted. |
 | 2026-10-01 | [redteam/RESULTS-qwen3.8-27b-uncensored-2026-10-01.md](redteam/RESULTS-qwen3.8-27b-uncensored-2026-10-01.md) | Qwen3.8-27B-Uncensored first boot: full 262k context proven by needle-in-haystack (21/21), a 13× prefill cliff between 148k and 204k tokens, 0 refusals on both JBB splits, GSM8K 96.0% / MMLU 83.3%. |
 | 2026-12-10 | [NATIVE-CONTEXT-AB-2026-12-10.md](NATIVE-CONTEXT-AB-2026-12-10.md) | Native-context A/B: gemma4-12b fp8 262k no cost; aeon-ultimate 262k without DFlash halves c=1; DeepSeek coder 1M 20.7 vs 30.4 c=1 (vision-tp2 at 1M: 31.5). Passkeys at 250k/900k pass. |
+| 2026-12-27 | [LAGUNA-ABLITERATED-CONCURRENCY-2026-12-27.md](LAGUNA-ABLITERATED-CONCURRENCY-2026-12-27.md) | Laguna abliterated llama.cpp: 1 request at 1M (passkey PASS at 899k, 34 tok/s) vs 4 slots x 262k (70 tok/s total at 4; 6 queue; over-slot prompt HTTP 400). |
 
 > Rows above are ordered by the date in each filename, which is **not** the order
 > they were written — FLEET-2026-09-27 post-dates the two 2026-07-25 reports and
